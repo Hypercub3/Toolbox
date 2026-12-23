@@ -7,7 +7,7 @@ Small utilities for everyday tasks. Pick a tool below to read its instructions o
 | Utility | What it does | Requires | Download |
 | --- | --- | --- | --- |
 | [File Picker Mover 1.0.0](./FilePickerMover/) | Make a file dialog follow the last folder you visited in File Explorer. | Windows x64 | [FilePickerMover.exe](https://github.com/Hypercub3/File-Picker-Mover/releases/download/v1.0.0/FilePickerMover.exe) |
-| [MenuWheel 1.1](./MenuWheel/) | Scroll long, classic File Explorer menus with the mouse wheel. | Windows and AutoHotkey v2 | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) |
+| [MenuWheel 1.1](./MenuWheel/) | Scroll long, classic File Explorer menus with the mouse wheel. | Windows and AutoHotkey v2 | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) · [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) |
 | [Focus Split 1.1.0](./FocusSplit/) | Give the active VS Code editor a fixed share of the width or height when you switch groups. | VS Code 1.90+ (1.x) | [focus-split-1.1.0.vsix](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/FocusSplit/focus-split-1.1.0.vsix) |
 | [Firefox Bookmark Backup](./FirefoxBookmarkBackup/) | Export Firefox bookmarks to HTML or HTML and JSON, on demand or from the system tray. | Windows x64, AutoHotkey v2 x64 and English Firefox | [Run once (HTML)](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/FirefoxBookmarkBackup/ColonCount/FirefoxBookmarkBackupOnceHTML.ahk) · [All five scripts](./FirefoxBookmarkBackup/#choose-a-script) |
 
