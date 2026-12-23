@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="264" viewBox="0 0 720 264" role="img" aria-labelledby="title desc">
+  <title id="title">MenuWheel sample menu</title>
+  <desc id="desc">One wheel notch moves the list by three rows. The pointer stays over the middle row as the highlight moves from item 004 to item 007 and back.</desc>
+  <defs>
+    <clipPath id="rows"><rect x="310" y="47" width="372" height="170"/></clipPath>
+  </defs>
+  <rect width="720" height="264" rx="16" fill="#10233c"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="38" y="51" font-size="15" fill="#79e0d0" font-weight="bold" letter-spacing="2">MENUWHEEL</text>
+    <text x="36" y="94" font-size="30" fill="#ffffff" font-weight="bold">One notch</text>
+    <text x="36" y="131" font-size="30" fill="#ffffff" font-weight="bold">Three rows</text>
+    <g fill="none" stroke="#79e0d0" stroke-width="2.5">
+      <rect x="39" y="158" width="42" height="64" rx="21"/>
+      <rect x="56" y="168" width="8" height="18" rx="4" fill="#79e0d0">
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 7;0 7;0 0;0 0" keyTimes="0;0.18;0.24;0.68;0.74;1" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+    <text x="100" y="185" fill="#d7e7f7" font-size="17">Keep the pointer</text>
+    <text x="100" y="208" fill="#d7e7f7" font-size="17">over the menu.</text>
+    <rect x="304" y="21" width="384" height="222" rx="8" fill="#f8fafc"/>
+    <path d="M489 37l7-7 7 7z M489 227l7 7 7-7z" fill="#465568"/>
+    <rect x="311" y="115" width="370" height="34" rx="4" fill="#cbe6ff"/>
+    <g clip-path="url(#rows)" font-size="17" fill="#152a43">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -102;0 -102;0 0;0 0" keyTimes="0;0.2;0.28;0.7;0.78;1" dur="4s" repeatCount="indefinite"/>
+        <text x="335" y="70">Sample item 002<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="104">Sample item 003<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="138">Sample item 004<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="172">Sample item 005<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="206">Sample item 006<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="240">Sample item 007<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="274">Sample item 008<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+        <text x="335" y="308">Sample item 009<tspan x="527" fill="#435770">|   Esc to close</tspan></text>
+      </g>
+    </g>
+    <path d="M482 129v27l7-7 6 13 6-3-6-13h11z" fill="#142237" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>
