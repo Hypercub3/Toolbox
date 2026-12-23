@@ -1,31 +1,51 @@
-# Focus Split 1.0.0
+# Focus Split 1.1.0
 
-Give the VS Code editor you’re using more room. Click your Markdown source to write, then click the preview to read. The active column gets 75% of the editor area by default, and the other column stays visible.
+Give the editor you’re using more room while keeping the other one visible. Choose **one percentage** for every file and preview. The default is **75%** of the width for side-by-side editors or **75%** of the height for stacked editors.
 
-[Download focus-split-1.0.0.vsix](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/FocusSplit/focus-split-1.0.0.vsix) · [View source](./extension/extension.js) · [Back to Toolbox](../)
+[Download focus-split-1.1.0.vsix](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/FocusSplit/focus-split-1.1.0.vsix) · [View source](./extension/extension.js) · [Back to Toolbox](../)
 
-![Animated illustration of a Markdown file and its preview. The divider moves from a 75/25 split to a 25/75 split when the preview gets focus, then moves back.](./demo.svg)
+![A Markdown file and its preview switch between 75/25 and 25/75 as focus moves.](./demo.svg)
 
-## Install
+## Install or update
 
-1. Download the VSIX above. Keep the `.vsix` extension.
-2. In **Visual Studio Code 1.90 or later** (1.x), open the Command Palette with **F1**.
-3. Run [**Extensions: Install from VSIX…**](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) and select `focus-split-1.0.0.vsix`. Restart the extension host if prompted.
+1. Download the VSIX above. In **VS Code 1.90 or later (1.x)**, press **F1**.
+2. Run **Extensions: Install from VSIX…** and select `focus-split-1.1.0.vsix`. Restart the extension host if prompted.
+3. Click **Focus Split** in the status bar. Choose **Set Active Size** and enter a whole number from **50 to 95**. If you used 1.0, your existing percentage carries over.
 
-## Try it with Markdown
+## Try it
 
-1. Open a Markdown file and run **Markdown: Open Preview to the Side** from the Command Palette. On Windows, press **Ctrl+K**, then **V**.
-2. Click inside the source, then the preview. On Windows, **Ctrl+1** and **Ctrl+2** also switch between the two groups.
+Open a Markdown file and run **Markdown: Open Preview to the Side**. Click the preview, then the source. The wider side follows your focus. To try a vertical split, start with one editor and run **View: Split Editor Down**.
 
-The same behavior works with two ordinary files in side-by-side editor groups. Focus Split leaves stacked groups and layouts with more than two groups alone. VS Code’s minimum column widths can limit the split in narrow windows.
+Focus Split follows the active tab group, so a preview, notebook, or custom editor can get the same share as a text editor. It works with exactly two groups in one row or column. It skips nested layouts and larger arrangements. VS Code’s minimum editor dimensions can limit the actual split.
 
-## Adjust the split
+## Controls
 
-| Command Palette command | What it does |
-| --- | --- |
-| **Focus Split: Set Active Width** | Enter a whole number from 50 to 95. For a 70/30 split, enter `70`. |
-| **Focus Split: Toggle Auto Resize** | Pause or resume resizing. Pausing leaves the divider where it is. |
+Click **Focus Split** in the status bar or press **F1** and search for **Focus Split**. Each shortcut is a two-step chord. Release the first combination before pressing the second. On macOS, use **Cmd** for **Ctrl** and **Option** for **Alt**.
 
-To return to equal columns, set the active width to `50`. To adjust the divider manually, pause auto resize first. Both settings apply across windows in the current VS Code profile.
+| Command | Windows / Linux | Action |
+| --- | --- | --- |
+| **Toggle Auto Resize** | `Ctrl+K` then `Ctrl+Alt+F` | Turn resizing off or on. Turning it off restores the previous divider by default. |
+| **Set Active Size** | `Ctrl+K` then `Ctrl+Alt+W` | Set the percentage for both directions and all editor types. |
+| **Equalize Once** | `Ctrl+K` then `Ctrl+Alt+E` | Split evenly without changing your preference. Auto resize resumes on the next group switch if enabled. |
+| **Set Resize Delay** | Status bar or **F1** | Wait 0–2000 ms after a focus change. The default is 100 ms. |
 
-The [extension code](./extension/extension.js) and [manifest](./extension/package.json) are copied directly from the VSIX.
+You can drag the divider manually. It stays put until you switch groups or change a Focus Split setting. To keep the current divider when turning off auto resize, uncheck **Focus Split › Restore On Disable** in Settings.
+
+## Settings
+
+Search for `@ext:local-tools.focus-split` in Settings. These preferences apply across windows in the current profile.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `focusSplit.activeWidth` | `75` | One percentage for width and height. Use `50` to keep equal shares. |
+| `focusSplit.resizeDelay` | `100` | Time in milliseconds for focus to settle. |
+| `focusSplit.enabled` | `true` | Follow focus automatically. |
+| `focusSplit.restoreOnDisable` | `true` | Return to the original split when turning off auto resize. |
+
+Focus Split remembers the divider in each window before it starts resizing. It restores that proportion only for the same pair and direction during the current session. Closing or adding a group clears the saved split. For a reliable reset before uninstalling, turn off auto resize first.
+
+## Source and tests
+
+The package includes the [extension code](./extension/extension.js) and [manifest](./extension/package.json). Run `node test.js` from the FocusSplit folder to exercise the commands and layout logic with a simulated VS Code API. The tests need no additional packages.
+
+[Previous version (1.0.0)](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/FocusSplit/focus-split-1.0.0.vsix)

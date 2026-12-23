@@ -1,32 +1,105 @@
 {
   "name": "focus-split",
   "displayName": "Focus Split",
-  "description": "Give the active editor a custom share of a two-column layout, including Markdown previews.",
+  "description": "Give the focused editor one preferred percentage of a side-by-side or stacked split, including previews and custom editors.",
   "publisher": "local-tools",
-  "version": "1.0.0",
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Other"],
-  "extensionKind": ["ui"],
+  "version": "1.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
-  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
-      { "command": "focusSplit.setWidth", "title": "Set Active Width", "category": "Focus Split" },
-      { "command": "focusSplit.toggle", "title": "Toggle Auto Resize", "category": "Focus Split" }
+      {
+        "command": "focusSplit.menu",
+        "title": "Show Controls",
+        "category": "Focus Split"
+      },
+      {
+        "command": "focusSplit.setWidth",
+        "title": "Set Active Size",
+        "category": "Focus Split"
+      },
+      {
+        "command": "focusSplit.toggle",
+        "title": "Toggle Auto Resize",
+        "category": "Focus Split"
+      },
+      {
+        "command": "focusSplit.equalize",
+        "title": "Equalize Once",
+        "category": "Focus Split"
+      },
+      {
+        "command": "focusSplit.setDelay",
+        "title": "Set Resize Delay",
+        "category": "Focus Split"
+      }
     ],
     "configuration": {
       "title": "Focus Split",
       "properties": {
         "focusSplit.activeWidth": {
-          "type": "integer", "default": 75, "minimum": 50, "maximum": 95, "scope": "application",
-          "description": "Percentage of the editor area given to the active column. VS Code enforces a minimum width for both columns."
+          "type": "integer",
+          "default": 75,
+          "minimum": 50,
+          "maximum": 95,
+          "scope": "application",
+          "description": "Preferred percentage for the active group. Applies to width in side-by-side splits and height in stacked splits, for every file type."
         },
         "focusSplit.enabled": {
-          "type": "boolean", "default": true, "scope": "application",
-          "description": "Resize exactly two side-by-side editor groups when focus changes. Turning this off leaves the divider in place."
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Resize two editor groups when focus switches between them."
+        },
+        "focusSplit.resizeDelay": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 0,
+          "maximum": 2000,
+          "scope": "application",
+          "description": "Milliseconds to wait for focus to settle before resizing."
+        },
+        "focusSplit.restoreOnDisable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Restore the original divider when turning off auto resize for the same pair of editor groups. Turn off to keep the current divider."
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "focusSplit.toggle",
+        "key": "ctrl+k ctrl+alt+f",
+        "mac": "cmd+k cmd+alt+f"
+      },
+      {
+        "command": "focusSplit.setWidth",
+        "key": "ctrl+k ctrl+alt+w",
+        "mac": "cmd+k cmd+alt+w"
+      },
+      {
+        "command": "focusSplit.equalize",
+        "key": "ctrl+k ctrl+alt+e",
+        "mac": "cmd+k cmd+alt+e",
+        "when": "multipleEditorGroups"
+      }
+    ]
   }
 }
