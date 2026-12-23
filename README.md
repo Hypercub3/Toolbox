@@ -6,6 +6,7 @@ Small utilities for everyday tasks. Pick a tool below to read its instructions o
 
 | Utility | What it does | Requires | Download |
 | --- | --- | --- | --- |
+| [File Picker Mover 1.0.0](./FilePickerMover/) | Make a file dialog follow the last folder you visited in File Explorer. | Windows x64 | [FilePickerMover.exe](https://github.com/Hypercub3/File-Picker-Mover/releases/download/v1.0.0/FilePickerMover.exe) |
 | [MenuWheel 1.1](./MenuWheel/) | Scroll long, classic File Explorer menus with the mouse wheel. | Windows and AutoHotkey v2 | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) |
 
 ## Toolbox conventions

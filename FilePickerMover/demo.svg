@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" role="img" aria-labelledby="title desc">
+  <title id="title">File Picker Mover in Save As</title>
+  <desc id="desc">Save As starts in Documents. Switch to File Explorer at Projects and back. The folder changes to Projects and the file name stays Notes.txt.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif }
+    .first, .second, .before, .explorer { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .first, .second, .third, .before, .after, .explorer, .dialog {
+        animation: first 8s step-end infinite;
+      }
+      .second, .explorer { animation-name: visit }
+      .third, .after { animation-name: result }
+      .before { animation-name: original }
+      .dialog { animation-name: focus }
+    }
+    @keyframes first    { 0% { opacity: 1 } 28% { opacity: 0 } }
+    @keyframes visit    { 0% { opacity: 0 } 28% { opacity: 1 } 58% { opacity: 0 } }
+    @keyframes result   { 0% { opacity: 0 } 58% { opacity: 1 } }
+    @keyframes original { 0% { opacity: 1 } 58% { opacity: 0 } }
+    @keyframes focus    { 0% { opacity: 1 } 28% { opacity: 0 } 58% { opacity: 1 } }
+  </style>
+  <rect width="720" height="276" rx="16" fill="#10233c"/>
+  <text x="28" y="34" fill="#79e0d0" font-size="15" font-weight="bold" letter-spacing="2">FILE PICKER MOVER</text>
+  <g fill="white" font-size="21" font-weight="bold">
+    <text class="first" x="27" y="66">1. Leave Save As open in Documents.</text>
+    <text class="second" x="27" y="66">2. Switch to the Projects folder in File Explorer.</text>
+    <text class="third" x="27" y="66">3. Return to Save As. It now shows Projects.</text>
+  </g>
+  <g fill="#f8fafc" stroke="#79e0d0" stroke-width="3">
+    <rect class="dialog" x="24" y="88" width="312" height="163" rx="11" fill="none"/>
+    <rect class="explorer" x="384" y="88" width="312" height="163" rx="11" fill="none"/>
+    <rect x="30" y="94" width="300" height="151" rx="6" stroke="none"/>
+    <rect x="390" y="94" width="300" height="151" rx="6" stroke="none"/>
+  </g>
+  <g fill="#152a43" font-size="17" font-weight="bold">
+    <text x="47" y="121">Save As</text>
+    <text x="407" y="121">File Explorer</text>
+  </g>
+  <rect x="46" y="135" width="268" height="43" rx="4" fill="#e4edf6"/>
+  <g fill="#c6f4eb">
+    <rect class="after" x="46" y="135" width="268" height="43" rx="4"/>
+    <rect x="406" y="135" width="268" height="43" rx="4"/>
+  </g>
+  <path d="M60 166v-20h10l4 4h13v16z M420 166v-20h10l4 4h13v16z" fill="#ffca51" stroke="#a4710c" stroke-linejoin="round"/>
+  <g fill="#152a43" font-size="19" font-weight="bold">
+    <text class="before" x="98" y="163">Documents</text>
+    <text class="after" x="98" y="163">Projects</text>
+    <text x="458" y="163">Projects</text>
+  </g>
+  <g fill="#435770" font-size="16">
+    <text x="47" y="218">File name</text>
+    <rect x="128" y="195" width="186" height="34" rx="3" fill="white" stroke="#b9c9da"/>
+    <text x="140" y="218" fill="#152a43">Notes.txt</text>
+    <text x="407" y="218">This folder is empty.</text>
+  </g>
+  <path class="after" d="M374 156h-28l10-10m-10 10 10 10" fill="none" stroke="#79e0d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
