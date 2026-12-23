@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="318" viewBox="0 0 800 318" role="img" aria-labelledby="title desc">
+  <title id="title">Focus Split in Visual Studio Code</title>
+  <desc id="desc">Clicking the preview expands it to three quarters of the editor. Clicking the Markdown source expands it again.</desc>
+  <defs>
+    <clipPath id="frame"><rect x="20" y="19" width="760" height="280" rx="10"/></clipPath>
+  </defs>
+  <rect width="800" height="318" rx="15" fill="#10233c"/>
+  <g clip-path="url(#frame)" font-family="Segoe UI,Arial,sans-serif" fill="#ecf1f8">
+    <rect width="800" height="310" fill="#171e2a"/>
+    <rect y="19" width="800" height="40" fill="#252f3f"/>
+    <g><animate attributeName="opacity" values="1;0;1" keyTimes="0;0.32;0.82" calcMode="discrete" dur="7s" repeatCount="indefinite"/>
+      <rect x="20" y="19" width="153" height="40" fill="#171e2a"/>
+      <path stroke="#79e0d0" stroke-width="5" d="M20 20h153"/>
+    </g>
+    <text x="39" y="45" font-size="16">packing.md</text>
+    <g font-family="Consolas,monospace" font-size="16">
+      <g fill="#8192a8" text-anchor="end"><text x="48" y="92">1</text><text x="48" y="121">2</text><text x="48" y="150">3</text><text x="48" y="179">4</text><text x="48" y="208">5</text><text x="48" y="237">6</text></g>
+      <text x="66" y="92" fill="#82c7ff" font-weight="bold"># Day hike</text>
+      <text x="66" y="150" fill="#82c7ff">## Pack</text>
+      <text x="66" y="179"><tspan fill="#79e0d0">- </tspan>Water</text>
+      <text x="66" y="208"><tspan fill="#79e0d0">- </tspan>Map</text>
+      <text x="66" y="237"><tspan fill="#79e0d0">- </tspan>Snacks</text>
+    </g>
+    <g transform="translate(590 0)">
+      <animateTransform attributeName="transform" type="translate" values="590 0;590 0;210 0;210 0;590 0;590 0" keyTimes="0;0.32;0.39;0.82;0.89;1" dur="7s" repeatCount="indefinite"/>
+      <rect y="19" width="580" height="280" fill="#1d2634"/>
+      <rect y="19" width="580" height="40" fill="#2b3647"/>
+      <g opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.32;0.82" calcMode="discrete" dur="7s" repeatCount="indefinite"/>
+        <rect y="19" width="151" height="40" fill="#1d2634"/>
+        <path stroke="#79e0d0" stroke-width="5" d="M0 20h151"/>
+      </g>
+      <path stroke="#67778e" stroke-width="2" d="M0 19v280"/>
+      <text x="23" y="45" font-size="16">Preview</text>
+      <text x="23" y="103" font-size="28" font-weight="bold">Day hike</text>
+      <path d="M23 118h525" stroke="#455267"/>
+      <text x="23" y="152" font-size="21" font-weight="bold">Pack</text>
+      <circle cx="30" cy="175" r="3" fill="#79e0d0"/><text x="44" y="181" font-size="17">Water</text>
+      <circle cx="30" cy="204" r="3" fill="#79e0d0"/><text x="44" y="210" font-size="17">Map</text>
+      <circle cx="30" cy="233" r="3" fill="#79e0d0"/><text x="44" y="239" font-size="17">Snacks</text>
+    </g>
+    <rect x="20" y="265" width="760" height="34" fill="#13485b"/>
+    <g fill="#c4fff6" font-size="15" font-weight="bold">
+      <text x="38" y="287">Focus Split</text>
+      <text x="761" y="287" text-anchor="end"><animate attributeName="opacity" values="1;0;1" keyTimes="0;0.32;0.82" calcMode="discrete" dur="7s" repeatCount="indefinite"/>Source 75%   ·   Preview 25%</text>
+      <text x="761" y="287" opacity="0" text-anchor="end"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.32;0.82" calcMode="discrete" dur="7s" repeatCount="indefinite"/>Source 25%   ·   Preview 75%</text>
+    </g>
+    <g transform="translate(170 130)">
+      <animateTransform attributeName="transform" type="translate" values="170 130;170 130;718 161;718 161;170 130;170 130" keyTimes="0;0.18;0.30;0.68;0.80;1" dur="7s" repeatCount="indefinite"/>
+      <circle r="17" fill="none" stroke="#79e0d0" stroke-width="3" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;0;0;1;0;0" keyTimes="0;0.30;0.32;0.39;0.80;0.82;0.89;1" dur="7s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M0 0v25l6-6 5 11 5-2-5-11h10Z" fill="#fff" stroke="#0d1622" stroke-width="1.7" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

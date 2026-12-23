@@ -1,0 +1,32 @@
+{
+  "name": "focus-split",
+  "displayName": "Focus Split",
+  "description": "Give the active editor a custom share of a two-column layout, including Markdown previews.",
+  "publisher": "local-tools",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [
+      { "command": "focusSplit.setWidth", "title": "Set Active Width", "category": "Focus Split" },
+      { "command": "focusSplit.toggle", "title": "Toggle Auto Resize", "category": "Focus Split" }
+    ],
+    "configuration": {
+      "title": "Focus Split",
+      "properties": {
+        "focusSplit.activeWidth": {
+          "type": "integer", "default": 75, "minimum": 50, "maximum": 95, "scope": "application",
+          "description": "Percentage of the editor area given to the active column. VS Code enforces a minimum width for both columns."
+        },
+        "focusSplit.enabled": {
+          "type": "boolean", "default": true, "scope": "application",
+          "description": "Resize exactly two side-by-side editor groups when focus changes. Turning this off leaves the divider in place."
+        }
+      }
+    }
+  }
+}
