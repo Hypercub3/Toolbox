@@ -6,7 +6,7 @@ Both editions work across applications. Choose one script and run it on its own.
 
 | Edition | Download | When to use it |
 | --- | --- | --- |
-| [Tray 1.3.3](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude or include the active program, adjust speed, pause scrolling or try a sample menu. |
+| [Tray 1.3.4](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Manage exclusions, adjust speed and see when scrolling is paused. |
 | [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
@@ -40,11 +40,17 @@ The list starts empty. If an app already scrolls its menus or behaves unexpected
 
 To undo, reopen the tray menu with the same program active and select **Include current program (Everything.exe)**. This removes the exclusion. If **Pause scrolling** is checked, scrolling stays paused.
 
-MenuWheel remembers the most recent app before the tray took focus. If the name is unexpected, reactivate the intended window or use **Excluded apps...**. When MenuWheel cannot identify a program, the command is disabled. Changes to `explorer.exe` affect all File Explorer windows.
+MenuWheel remembers the most recent app before the tray took focus. If the name is unexpected, reactivate the intended window or use **Excluded apps → Edit list...**. When MenuWheel cannot identify a program, the command is disabled. Changes to `explorer.exe` affect all File Explorer windows.
+
+### Review excluded apps
+
+Right-click the tray icon and open **Excluded apps**. The number in parentheses is the count of saved exclusions. The submenu lists them alphabetically, including apps that are closed.
+
+Select **Include Everything.exe**, for example, to remove that exclusion immediately. The count and the active program command update together. When the list is empty, the submenu shows **No excluded apps**.
 
 ### Add or remove apps manually
 
-1. Right-click the MenuWheel tray icon and select **Excluded apps...**.
+1. Right-click the MenuWheel tray icon and choose **Excluded apps → Edit list...**.
 2. Choose **Browse...** to pick an executable, or enter one executable name per line. For example, enter `Everything.exe` to skip menus hosted by that process.
 3. Select **Save**. The change takes effect immediately and survives a restart.
 
@@ -61,15 +67,15 @@ The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. Sil
 | **Try a long menu** | Open a 160-item sample. Scroll, then press **Esc** to close it. |
 | **Rows per notch** | Choose 1, 3 or 5 rows. The default is 3. |
 | **Exclude current program** / **Include current program** | Show the app’s icon and executable name. Click once to toggle its saved exclusion. |
-| **Excluded apps...** | Edit the list of apps that keep their own scrolling behavior. |
-| **Pause scrolling** | Select once to pause and again to resume. |
+| **Excluded apps** | Review the list, include an app with one click or select **Edit list...** to make several changes. |
+| **Pause scrolling** | The tray icon changes to a pause symbol and the menu item gets a checkmark. Select it again to resume and restore the normal icon. |
 | **Exit MenuWheel** | Stop the tray edition. |
 
 Speed and pause settings reset on exit. In Silent, change `rows := 3` near the top of the script and restart it to adjust speed. **Ctrl+Alt+Shift+F11** stops only MenuWheel Silent.
 
 ## Troubleshooting
 
-- **No movement** — Check for arrows at both ends. In the tray edition, make sure scrolling is active and the app is absent from **Excluded apps...**. Test **Try a long menu** to check the wheel independently of the app.
+- **No movement** — Check for arrows at both ends. In the tray edition, make sure scrolling is active and the app is absent from **Excluded apps**. Test **Try a long menu** to check the wheel independently of the app.
 - **Scrolling paused on startup** — The tray edition could not load its saved exclusions. Check the file shown in the warning, correct the list, then restart the script.
 - **Only one program fails** — It may draw a custom menu or run at a higher privilege level. MenuWheel skips menus it cannot access.
 

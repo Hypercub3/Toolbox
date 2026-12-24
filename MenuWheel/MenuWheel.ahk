@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3.3 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.4 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -49,10 +49,11 @@ A_TrayMenu.Add("Rows per notch", speedMenu)
 programItem := "3&" ; Third tray item, addressed by position as its caption changes.
 A_TrayMenu.Add("No active program", (*) => 0)
 A_TrayMenu.Disable(programItem)
-A_TrayMenu.Add("Excluded apps...", EditExclusions)
+exclusionMenu := Menu()
+A_TrayMenu.Add("Excluded apps", exclusionMenu)
+RefreshExclusionMenu()
 A_TrayMenu.Add("Pause scrolling", TogglePause)
-if paused
-    A_TrayMenu.Check("Pause scrolling")
+UpdatePauseState()
 A_TrayMenu.Add()
 A_TrayMenu.Add("Exit MenuWheel", (*) => ExitApp())
 A_TrayMenu.Default := "Try a long menu"
@@ -72,13 +73,30 @@ SetRows(n, *) {
 TogglePause(*) {
     global paused
     paused := !paused
-    A_TrayMenu.ToggleCheck("Pause scrolling")
+    UpdatePauseState()
     UpdateTip()
+}
+
+UpdatePauseState() {
+    if paused {
+        A_TrayMenu.Check("Pause scrolling")
+        ; Use AutoHotkey's built-in Pause icon. No separate icon file is needed.
+        try {
+            TraySetIcon(A_AhkPath, -207)
+        } catch {
+            ; Fall back to the Windows warning icon for custom interpreter builds.
+            try TraySetIcon("HICON:*" DllCall("LoadIconW", "ptr", 0, "ptr", 32515, "ptr"))
+        }
+    } else {
+        A_TrayMenu.Uncheck("Pause scrolling")
+        try TraySetIcon("*")
+    }
 }
 
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
-    A_IconTip := "MenuWheel 1.3.3 | " state " | Excluded apps: " excluded.Count
+    countText := listReady ? excluded.Count : "unavailable"
+    A_IconTip := "MenuWheel 1.3.4 | " state " | Excluded apps: " countText
 }
 
 TryMenu(*) {
@@ -187,6 +205,31 @@ ToggleProgram(target, include, *) {
         RefreshProgramItem()
         return
     }
+    SetProgramExclusion(name, include)
+}
+
+RefreshExclusionMenu() {
+    exclusionMenu.Delete()
+    exclusionMenu.Add("Edit list...", EditExclusions)
+    exclusionMenu.Add()
+    label := listReady ? "Excluded apps (" excluded.Count ")" : "Excluded apps (unavailable)"
+    A_TrayMenu.Rename("4&", label)
+    if !listReady || !excluded.Count {
+        status := listReady ? "No excluded apps" : "Could not load exclusions"
+        exclusionMenu.Add(status, (*) => 0)
+        exclusionMenu.Disable(status)
+        return
+    }
+    ; Use saved names, including programs which are not running.
+    for name in StrSplit(Sort(ExclusionText(excluded)), "`n") {
+        caption := "Include " StrReplace(name, "&", "&&")
+        exclusionMenu.Add(caption, SetProgramExclusion.Bind(name, true))
+    }
+}
+
+SetProgramExclusion(name, include, *) {
+    if !listReady || excluded.Has(name) != include
+        return
     ; Change only the named app. ApplyExclusions commits the new list on success.
     apps := excluded.Clone()
     if include
@@ -287,6 +330,7 @@ ApplyExclusions(raw) {
     }
     excluded := apps
     listReady := true
+    RefreshExclusionMenu()
     RefreshProgramItem()
     UpdateTip()
     return true
