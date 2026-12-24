@@ -6,7 +6,7 @@ Both editions work across applications. Choose one script and run it on its own.
 
 | Edition | Download | When to use it |
 | --- | --- | --- |
-| [Tray](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude specific apps, adjust speed, pause scrolling or try a sample menu. |
+| [Tray 1.3.1](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude the current program, adjust speed, pause scrolling or try a sample menu. |
 | [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
@@ -32,6 +32,16 @@ The popup must be a classic Windows menu (window class `#32768`) with native ove
 
 The list starts empty. If an app already scrolls its menus or behaves unexpectedly, you can leave scrolling to that app.
 
+### Exclude the current program
+
+1. Bring the program you want to exclude to the foreground.
+2. Right-click the MenuWheel tray icon and choose **Exclude current program**.
+3. Check the executable name and select **Yes** to save it immediately. Choose **No** to leave the list unchanged.
+
+MenuWheel remembers the last application window before the tray took focus. If the name is unexpected, cancel and use **Excluded apps...** to choose the executable yourself. Excluding `explorer.exe` affects all File Explorer windows.
+
+### Add or remove apps manually
+
 1. Right-click the MenuWheel tray icon and select **Excluded apps...**.
 2. Choose **Browse...** to pick an executable, or enter one executable name per line. For example, enter `Everything.exe` to skip menus hosted by that process.
 3. Select **Save**. The change takes effect immediately and survives a restart.
@@ -48,6 +58,7 @@ The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. Sil
 | --- | --- |
 | **Try a long menu** | Open a 160-item sample. Scroll, then press **Esc** to close it. |
 | **Rows per notch** | Choose 1, 3 or 5 rows. The default is 3. |
+| **Exclude current program** | Confirm and save the previously active app’s executable name. |
 | **Excluded apps...** | Edit the list of apps that keep their own scrolling behavior. |
 | **Pause scrolling** | Select once to pause and again to resume. |
 | **Exit MenuWheel** | Stop the tray edition. |

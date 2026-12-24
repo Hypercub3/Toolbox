@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.1 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -27,11 +27,15 @@ if instance && A_LastError = 183 {
 rows := 3
 paused := false
 exclusionsPath := A_AppData "\MenuWheel\Exclusions.txt"
+panel := 0
+lastProgram := 0
+listReady := true
 excluded := ParseExclusions("")
 if FileExist(exclusionsPath) {
     try {
         excluded := ParseExclusions(FileRead(exclusionsPath, "UTF-8"))
     } catch as err {
+        listReady := false
         paused := true
         MsgBox("Scrolling paused because the exclusion list could not be read.`n`n" err.Message "`n`nCheck " exclusionsPath " before resuming.", "MenuWheel", "Icon!")
     }
@@ -42,6 +46,7 @@ for n in [1, 3, 5]
 A_TrayMenu.Delete()
 A_TrayMenu.Add("Try a long menu", TryMenu)
 A_TrayMenu.Add("Rows per notch", speedMenu)
+A_TrayMenu.Add("Exclude current program", ExcludeCurrentProgram)
 A_TrayMenu.Add("Excluded apps...", EditExclusions)
 A_TrayMenu.Add("Pause scrolling", TogglePause)
 if paused
@@ -50,6 +55,8 @@ A_TrayMenu.Add()
 A_TrayMenu.Add("Exit MenuWheel", (*) => ExitApp())
 A_TrayMenu.Default := "Try a long menu"
 SetRows(rows)
+RememberProgram()
+SetTimer(RememberProgram, 125)
 
 SetRows(n, *) {
     global rows
@@ -69,7 +76,7 @@ TogglePause(*) {
 
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
-    A_IconTip := "MenuWheel 1.3 | " state " | Excluded apps: " excluded.Count
+    A_IconTip := "MenuWheel 1.3.1 | " state " | Excluded apps: " excluded.Count
 }
 
 TryMenu(*) {
@@ -97,8 +104,66 @@ ExclusionText(apps) {
     return RTrim(names, "`n")
 }
 
+; The taskbar can take focus before the user opens the tray menu.
+; Remember only the last app's window and PID. Read its name on request.
+RememberProgram() {
+    global lastProgram
+    static previous := 0, ownPID := DllCall("GetCurrentProcessId", "uint")
+    win := DllCall("GetForegroundWindow", "ptr")
+    if !win || win = previous
+        return
+    try {
+        cls := WinGetClass(win)
+        pid := WinGetPID(win)
+        previous := win
+        if pid = ownPID || cls = "#32768"
+            return
+        if RegExMatch(cls, "i)^(Shell_TrayWnd|Shell_SecondaryTrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland|XamlExplorerHostIslandWindow)$")
+            return
+        if cls = "Progman" || cls = "WorkerW" {
+            lastProgram := 0
+            return
+        }
+        lastProgram := {win: win, pid: pid}
+    } catch {
+        lastProgram := 0
+    }
+}
+
+ExcludeCurrentProgram(*) {
+    target := lastProgram
+    if !listReady {
+        MsgBox("Resolve the error loading your exclusions before adding a program.", "MenuWheel", "Icon!")
+        return
+    }
+    name := ""
+    try {
+        if target && WinGetPID(target.win) = target.pid
+            name := WinGetProcessName(target.win)
+    }
+    if !name {
+        MsgBox("Activate the program you want to exclude, then open this tray menu again.", "MenuWheel", "Iconi")
+        return
+    }
+    if excluded.Has(name) {
+        MsgBox(name " is already excluded. Remove it in Excluded apps... to restore scrolling.", "MenuWheel", "Iconi")
+        return
+    }
+    if MsgBox("Exclude " name " from MenuWheel?`n`nThis affects all windows using that executable name.", "Exclude current program", "YesNo Icon? Default2") != "Yes"
+        return
+
+    ; Use the latest saved list in case the editor was used during confirmation.
+    if excluded.Has(name)
+        return
+    if !ApplyExclusions(ExclusionText(excluded) "`n" name)
+        return
+    ; Keep a visible editor in sync without saving or discarding its other edits.
+    if panel && DllCall("IsWindowVisible", "ptr", panel.Hwnd)
+        AppendName(panel["Names"], name)
+}
+
 EditExclusions(*) {
-    static panel := 0
+    global panel
     if !panel {
         panel := Gui(, "MenuWheel - Excluded apps")
         panel.SetFont("s10", "Segoe UI")
@@ -121,16 +186,28 @@ BrowseApp(btn, *) {
     if !path
         return
     SplitPath(path, &name)
-    field := btn.Gui["Names"]
+    AppendName(btn.Gui["Names"], name)
+}
+
+AppendName(field, name) {
+    for line in StrSplit(field.Value, "`n", "`r") {
+        if Trim(line) = name
+            return
+    }
     current := RTrim(field.Value, " `t`r`n")
     field.Value := current = "" ? name : current "`n" name
 }
 
 SaveExclusions(btn, *) {
-    global excluded
     btn.Gui.Opt("+OwnDialogs")
+    if ApplyExclusions(btn.Gui["Names"].Value)
+        btn.Gui.Hide()
+}
+
+ApplyExclusions(raw) {
+    global excluded, listReady
     try {
-        apps := ParseExclusions(btn.Gui["Names"].Value)
+        apps := ParseExclusions(raw)
         names := ExclusionText(apps)
         ; Replace the old settings only after the complete new file is readable.
         DirCreate(A_AppData "\MenuWheel")
@@ -153,11 +230,12 @@ SaveExclusions(btn, *) {
         }
     } catch as err {
         MsgBox(err.Message, "MenuWheel - Exclusions not saved", "Icon!")
-        return
+        return false
     }
     excluded := apps
-    btn.Gui.Hide()
+    listReady := true
     UpdateTip()
+    return true
 }
 
 ; Leave modified wheel gestures and ordinary windows alone.
