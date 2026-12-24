@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3.5 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.6 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -47,10 +47,13 @@ for n in [1, 3, 5]
     speedMenu.Add(n (n = 1 ? " row" : " rows"), SetRows.Bind(n))
 A_TrayMenu.Delete()
 A_TrayMenu.Add("Try a long menu", TryMenu)
+SetCommandIcon(A_TrayMenu, "Try a long menu", "list")
 A_TrayMenu.Add("Rows per notch", speedMenu)
+SetCommandIcon(A_TrayMenu, "Rows per notch", "speed")
 programItem := "3&" ; Third tray item, addressed by position as its caption changes.
 A_TrayMenu.Add("No active program", (*) => 0)
 A_TrayMenu.Disable(programItem)
+SetCommandIcon(A_TrayMenu, programItem, "app")
 exclusionMenu := Menu()
 A_TrayMenu.Add("Excluded apps", exclusionMenu)
 RefreshExclusionMenu()
@@ -58,6 +61,7 @@ A_TrayMenu.Add("Pause scrolling", TogglePause)
 UpdatePauseState()
 A_TrayMenu.Add()
 A_TrayMenu.Add("Exit MenuWheel", (*) => ExitApp())
+SetCommandIcon(A_TrayMenu, "Exit MenuWheel", "exit")
 A_TrayMenu.Default := "Try a long menu"
 SetRows(rows)
 RememberProgram()
@@ -66,9 +70,14 @@ SetTimer(RememberProgram, 125)
 SetRows(n, *) {
     global rows
     rows := n
-    Loop 3
-        speedMenu.Uncheck(A_Index "&")
-    speedMenu.Check((n + 1) // 2 "&")
+    for pos, value in [1, 3, 5] {
+        item := pos "&"
+        SetCommandIcon(speedMenu, item, value = n ? "check" : "rows" value)
+        if value = n
+            speedMenu.Check(item)
+        else
+            speedMenu.Uncheck(item)
+    }
     UpdateTip()
 }
 
@@ -80,10 +89,8 @@ TogglePause(*) {
 }
 
 UpdatePauseState() {
-    if paused
-        A_TrayMenu.Check("Pause scrolling")
-    else
-        A_TrayMenu.Uncheck("Pause scrolling")
+    A_TrayMenu.Rename("5&", paused ? "Resume scrolling" : "Pause scrolling")
+    SetCommandIcon(A_TrayMenu, "5&", paused ? "resume" : "pause")
     try {
         handle := MakeTrayIcon(paused)
         try {
@@ -97,6 +104,35 @@ UpdatePauseState() {
             try TraySetIcon(A_AhkPath, -207)
         } else {
             try TraySetIcon("*")
+        }
+    }
+}
+
+; Command tiles use 16px artwork with the same colors as the tray icon.
+SetCommandIcon(ownerMenu, item, glyph) {
+    static tiles := Map(
+        "list", "0C222222222222C0 C61111111111116C 2111111111111112 211BB12222222112 211BB12222222112 2111111111111112 2111111111111112 211BB12222222112 211BB12222222112 2111111111111112 2111111111111112 211BB12222222112 211BB12222222112 2111111111111112 C61111111111116C 0C222222222222C0",
+        "speed", "0C222222222222C0 C61111111111116C 2111111AA1111112 211111B33B111112 21111B3BB3B11112 2118B3B11B3B8112 21193A1111A39112 2111811111181112 2111411111141112 2115261111625112 2114727117274112 2111172772711112 2111117227111112 2111111661111112 C61111111111116C 0C222222222222C0",
+        "exclude", "0C222222222222C0 C61111111111116C 2111111111111112 2183333333333812 21A3222222223A12 21A3666666663A12 21A3AAAAAAAA3A12 21A311111455BA12 21A3111152222512 21A3111422222242 21A3111521111252 21A3AAA521111252 2183333B22222242 2111111152222512 C61111111455416C 0C222222222222C0",
+        "pause", "0C222222222222C0 C61111111111116C 2111111111111112 2111565115651112 2111222112221112 2111222112221112 2111222112221112 2111222112221112 2111222112221112 2111222112221112 2111222112221112 2111222112221112 2111565115651112 2111111111111112 C61111111111116C 0C222222222222C0",
+        "resume", "0C222222222222C0 C61111111111116C 2111141111111112 2111125111111112 2111122611111112 2111122225111112 2111122222611112 2111122222225112 2111122222225112 2111122222611112 2111122225111112 2111122611111112 2111125111111112 2111141111111112 C61111111111116C 0C222222222222C0",
+        "exit", "0C222222222222C0 C61111111111116C 2111111771111112 2111471221741112 2114221221224112 2117271221727112 2152711221172512 2162511771152612 2172511111152712 2162611111162612 2152211111122512 2117274114727112 2114722222274112 2111162222611112 C61111144111116C 0C222222222222C0",
+        "edit", "0C222222222222C0 C61111111111116C 21111111111B9112 2111111111A33912 21111111151B3B12 211111117261A112 2111111722251112 2111117222711112 2111172227111112 2111722271111112 2118722711111112 2113A77111111112 2183381111111112 2188111111111112 C61111111111116C 0C222222222222C0",
+        "app", "0C222222222222C0 C61111111111116C 2111111111111112 2183333333333812 21A3222222223A12 21A3666666663A12 21A3AAAAAAAA3A12 21A3111111113A12 21A3111111113A12 21A3111111113A12 21A3111111113A12 21A3AAAAAAAA3A12 2183333333333812 2111111111111112 C61111111111116C 0C222222222222C0",
+        "check", "0C222222222222C0 C61111111111116C 2111111111111112 2111111111111112 2111111111177112 2111111111727112 2111111116224112 2117611162241112 2112261522511112 2115227225111112 2111422261111112 2111142711111112 2111111111111112 2111111111111112 C61111111111116C 0C222222222222C0",
+        "rows1", "0C222222222222C0 C61111111111116C 2111111111111112 2111111111111112 2111111111111112 2111111111111112 2111111111111112 2113333333333112 2113333333333112 2111111111111112 2111111111111112 2111111111111112 2111111111111112 2111111111111112 C61111111111116C 0C222222222222C0",
+        "rows3", "0C222222222222C0 C61111111111116C 2111111111111112 2119AAAAAAAA9112 2113333333333112 2119AAAAAAAA9112 2111111111111112 2113333333333112 2113333333333112 2111111111111112 2119AAAAAAAA9112 2113333333333112 2119AAAAAAAA9112 2111111111111112 C61111111111116C 0C222222222222C0",
+        "rows5", "0C222222222222C0 C61111111111116C 2111111111111112 2113333333333112 2111111111111112 2113333333333112 2111111111111112 2113333333333112 2111111111111112 2113333333333112 2111111111111112 2113333333333112 2111111111111112 2111111111111112 C61111111111116C 0C222222222222C0")
+    static mint := [0x00000000, 0xFF070F2B, 0xFF07E8BB, 0xFFF7FBFF, 0xFF073A48, 0xFF076665, 0xFF079181, 0xFF07BD9E, 0xFF373E55, 0xFF676D80, 0xFF979DAA, 0xFFC7CCD5, 0x7007E8BB, 0xC007E8BB]
+    static amber := [0x00000000, 0xFF070F2B, 0xFFFFB719, 0xFFF7FBFF, 0xFF393127, 0xFF6A5224, 0xFF9C7420, 0xFFCD951D, 0xFF373E55, 0xFF676D80, 0xFF979DAA, 0xFFC7CCD5, 0x70FFB719, 0xC0FFB719]
+    static coral := [0x00000000, 0xFF070F2B, 0xFFFA5260, 0xFFF7FBFF, 0xFF381C36, 0xFF682A40, 0xFF99374B, 0xFFC94555, 0xFF373E55, 0xFF676D80, 0xFF979DAA, 0xFFC7CCD5, 0x70FA5260, 0xC0FA5260]
+    try {
+        colors := glyph = "pause" ? amber : (glyph = "exit" ? coral : mint)
+        handle := BuildIcon(colors, StrSplit(tiles[glyph], " "), 16)
+        try {
+            ownerMenu.SetIcon(item, "HICON:*" handle)
+        } finally {
+            DllCall("DestroyIcon", "ptr", handle)
         }
     }
 }
@@ -130,26 +166,32 @@ MakeTrayIcon(isPaused) {
             "291133333333311E72222222227E1192", "29113333333331172222222222271192"]
     }
 
+    return BuildIcon(palette, lines, 32)
+}
+
+BuildIcon(palette, lines, side) {
+    ; 16px commands use full rows. The 32px tray art mirrors vertically.
     ; BITMAPINFOHEADER followed by 32-bit color pixels and a 1-bit AND mask.
     ; The height in an icon resource includes both planes.
-    bits := Buffer(40 + 32 * 32 * 4 + 32 * 4, 0)
-    NumPut("uint", 40, "int", 32, "int", 64, "ushort", 1, "ushort", 32, bits)
-    Loop 32 {
+    maskStart := 40 + side * side * 4
+    bits := Buffer(maskStart + side * 4, 0)
+    NumPut("uint", 40, "int", side, "int", 2 * side, "ushort", 1, "ushort", 32, bits)
+    Loop side {
         y := A_Index - 1
-        line := lines[Min(y + 1, 32 - y)]
-        Loop 32 {
+        line := lines[side = 16 ? side - y : Min(y + 1, side - y)]
+        Loop side {
             x := A_Index - 1
             color := palette[InStr("0123456789ABCDEFGH", SubStr(line, x + 1, 1))]
-            NumPut("uint", color, bits, 40 + (32 * y + x) * 4)
+            NumPut("uint", color, bits, 40 + (side * y + x) * 4)
             if !color {
-                pos := 40 + 4096 + 4 * y + (x // 8)
+                pos := maskStart + 4 * y + (x // 8)
                 mask := NumGet(bits, pos, "uchar") | (128 >> Mod(x, 8))
                 NumPut("uchar", mask, bits, pos)
             }
         }
     }
     hIcon := DllCall("CreateIconFromResourceEx", "ptr", bits, "uint", bits.Size,
-        "int", true, "uint", 0x30000, "int", 32, "int", 32, "uint", 0, "ptr")
+        "int", true, "uint", 0x30000, "int", side, "int", side, "uint", 0, "ptr")
     if !hIcon
         throw OSError()
     return hIcon
@@ -158,7 +200,7 @@ MakeTrayIcon(isPaused) {
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
     countText := listReady ? excluded.Count : "unavailable"
-    A_IconTip := "MenuWheel 1.3.5 | " state " | Excluded apps: " countText
+    A_IconTip := "MenuWheel 1.3.6 | " state " | Excluded apps: " countText
 }
 
 TryMenu(*) {
@@ -226,8 +268,10 @@ ProgramIsCurrent(target) {
 SetProgramIcon(target) {
     ; Clear the last app's image even if the new window has no usable icon.
     try A_TrayMenu.SetIcon(programItem, "")
-    if !target
+    if !target {
+        SetCommandIcon(A_TrayMenu, programItem, "app")
         return
+    }
     ; Copy the window's small icon. The original handle belongs to the app.
     try {
         iconHandle := SendMessage(0x007F, 0, 0,, target.win,,,, 30) ; WM_GETICON, ICON_SMALL
@@ -238,9 +282,12 @@ SetProgramIcon(target) {
     }
     ; Apps without a window icon often have one embedded in their executable.
     try {
-        if ProgramIsCurrent(target)
+        if ProgramIsCurrent(target) {
             A_TrayMenu.SetIcon(programItem, WinGetProcessPath(target.win))
+            return
+        }
     }
+    SetCommandIcon(A_TrayMenu, programItem, "app")
 }
 
 RefreshProgramItem() {
@@ -363,20 +410,22 @@ SetExclusionIcon(name, path) {
             return
         }
     }
-    ; Windows' shared application icon is a fallback for unresolved names.
-    try exclusionMenu.SetIcon(caption, "HICON:*" DllCall("LoadIconW", "ptr", 0, "ptr", 32512, "ptr"))
+    SetCommandIcon(exclusionMenu, caption, "app")
 }
 
 RefreshExclusionMenu() {
     exclusionMenu.Delete()
     exclusionMenu.Add("Edit list...", EditExclusions)
+    SetCommandIcon(exclusionMenu, "Edit list...", "edit")
     exclusionMenu.Add()
     label := listReady ? "Excluded apps (" excluded.Count ")" : "Excluded apps (unavailable)"
     A_TrayMenu.Rename("4&", label)
+    SetCommandIcon(A_TrayMenu, "4&", "exclude")
     if !listReady || !excluded.Count {
         SaveIconPaths()
         status := listReady ? "No excluded apps" : "Could not load exclusions"
         exclusionMenu.Add(status, (*) => 0)
+        SetCommandIcon(exclusionMenu, status, "list")
         exclusionMenu.Disable(status)
         return
     }
