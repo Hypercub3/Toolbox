@@ -1,8 +1,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.2 | Wheel scrolling for long classic menus in File Explorer and Everything.
-; Run with AutoHotkey v2. Right-click the tray icon to test, pause or exit.
-; No clicks, keystrokes, registry edits, saved settings or startup entries.
+; MenuWheel 1.3 | Wheel scrolling for long native Windows menus in any app.
+; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
+; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
 A_MaxHotkeysPerInterval := 500
 isSample := A_Args.Length && A_Args[1] = "--sample"
@@ -21,19 +21,31 @@ if isSample {
 
 instance := DllCall("CreateMutexW", "ptr", 0, "int", 0, "str", "Local\MenuWheel_8e6ab03b", "ptr")
 if instance && A_LastError = 183 {
-    MsgBox("MenuWheel is already running. Right-click its tray icon for options.", "MenuWheel")
+    MsgBox("MenuWheel is already running. Exit via its tray icon or press Ctrl+Alt+Shift+F11 for Silent.", "MenuWheel")
     ExitApp()
 }
-samplePID := 0
 rows := 3
 paused := false
+exclusionsPath := A_AppData "\MenuWheel\Exclusions.txt"
+excluded := ParseExclusions("")
+if FileExist(exclusionsPath) {
+    try {
+        excluded := ParseExclusions(FileRead(exclusionsPath, "UTF-8"))
+    } catch as err {
+        paused := true
+        MsgBox("Scrolling paused because the exclusion list could not be read.`n`n" err.Message "`n`nCheck " exclusionsPath " before resuming.", "MenuWheel", "Icon!")
+    }
+}
 speedMenu := Menu()
 for n in [1, 3, 5]
     speedMenu.Add(n (n = 1 ? " row" : " rows"), SetRows.Bind(n))
 A_TrayMenu.Delete()
 A_TrayMenu.Add("Try a long menu", TryMenu)
 A_TrayMenu.Add("Rows per notch", speedMenu)
+A_TrayMenu.Add("Excluded apps...", EditExclusions)
 A_TrayMenu.Add("Pause scrolling", TogglePause)
+if paused
+    A_TrayMenu.Check("Pause scrolling")
 A_TrayMenu.Add()
 A_TrayMenu.Add("Exit MenuWheel", (*) => ExitApp())
 A_TrayMenu.Default := "Try a long menu"
@@ -56,12 +68,96 @@ TogglePause(*) {
 }
 
 UpdateTip() {
-    A_IconTip := "MenuWheel 1.2 | " (paused ? "Paused" : "Explorer / Everything | " rows (rows = 1 ? " row" : " rows") " per notch")
+    state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
+    A_IconTip := "MenuWheel 1.3 | " state " | Excluded apps: " excluded.Count
 }
 
 TryMenu(*) {
-    global samplePID
-    Run('"' A_AhkPath '" "' A_ScriptFullPath '" --sample',,, &samplePID)
+    Run('"' A_AhkPath '" "' A_ScriptFullPath '" --sample')
+}
+
+ParseExclusions(raw) {
+    apps := Map()
+    apps.CaseSense := "Locale"
+    for line in StrSplit(raw, "`n", "`r") {
+        name := Trim(line)
+        if name = ""
+            continue
+        if !RegExMatch(name, 'i)^[^\\/:*?"<>|\x00-\x1f]+\.exe$')
+            throw ValueError("Enter one executable name per line, such as Example.exe.`n`nCheck line " A_Index ".")
+        apps[name] := true
+    }
+    return apps
+}
+
+ExclusionText(apps) {
+    names := ""
+    for name, _ in apps
+        names .= name "`n"
+    return RTrim(names, "`n")
+}
+
+EditExclusions(*) {
+    static panel := 0
+    if !panel {
+        panel := Gui(, "MenuWheel - Excluded apps")
+        panel.SetFont("s10", "Segoe UI")
+        panel.AddText("w420", "Skip menus in these apps. Enter one .exe name per line or browse for a program. Clear the list to allow all apps.")
+        panel.AddEdit("xm w420 r8 vNames WantReturn")
+        panel.AddButton("xm w134", "Browse...").OnEvent("Click", BrowseApp)
+        panel.AddButton("x+92 yp w92 Default", "Save").OnEvent("Click", SaveExclusions)
+        panel.AddButton("x+10 yp w92", "Cancel").OnEvent("Click", (*) => panel.Hide())
+        panel.OnEvent("Escape", (*) => panel.Hide())
+    }
+    if !DllCall("IsWindowVisible", "ptr", panel.Hwnd)
+        panel["Names"].Value := ExclusionText(excluded)
+    panel.Show()
+    panel["Names"].Focus()
+}
+
+BrowseApp(btn, *) {
+    btn.Gui.Opt("+OwnDialogs")
+    path := FileSelect(3, , "Choose an app to exclude", "Programs (*.exe)")
+    if !path
+        return
+    SplitPath(path, &name)
+    field := btn.Gui["Names"]
+    current := RTrim(field.Value, " `t`r`n")
+    field.Value := current = "" ? name : current "`n" name
+}
+
+SaveExclusions(btn, *) {
+    global excluded
+    btn.Gui.Opt("+OwnDialogs")
+    try {
+        apps := ParseExclusions(btn.Gui["Names"].Value)
+        names := ExclusionText(apps)
+        ; Replace the old settings only after the complete new file is readable.
+        DirCreate(A_AppData "\MenuWheel")
+        tempPath := exclusionsPath "." A_TickCount ".tmp"
+        if FileExist(tempPath)
+            throw Error("Temporary file in use. Please try saving again.")
+        try {
+            fileOut := FileOpen(tempPath, "w", "UTF-8-RAW")
+            try {
+                fileOut.Write(names)
+            } finally {
+                fileOut.Close()
+            }
+            if !(FileRead(tempPath, "UTF-8") == names)
+                throw Error("Could not verify the saved list.")
+            FileMove(tempPath, exclusionsPath, 1)
+        } finally {
+            if FileExist(tempPath)
+                try FileDelete(tempPath)
+        }
+    } catch as err {
+        MsgBox(err.Message, "MenuWheel - Exclusions not saved", "Icon!")
+        return
+    }
+    excluded := apps
+    btn.Gui.Hide()
+    UpdateTip()
 }
 
 ; Leave modified wheel gestures and ordinary windows alone.
@@ -88,10 +184,12 @@ ReadMenu() {
         win := DllCall("WindowFromPoint", "int64", pos, "ptr")
         if !win || WinGetClass(win) != "#32768"
             return false
-        ; Everything hosts its own shell menus, even when they look like Explorer's.
-        host := WinGetProcessName(win)
-        if !RegExMatch(host, "i)^(?:explorer|Everything(?:32|64|ARM64)?)\.exe$") && (!samplePID || WinGetPID(win) != samplePID)
-            return false
+        ; Match the process that owns this popup, including in Open/Save As dialogs.
+        if excluded.Count {
+            host := WinGetProcessName(win)
+            if host = "" || excluded.Has(host)
+                return false
+        }
         hm := SendMessage(0x1E1, 0, 0,, win,,,, 40) ; MN_GETHMENU
         if !hm
             return false

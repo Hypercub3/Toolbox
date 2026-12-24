@@ -1,52 +1,65 @@
-# MenuWheel 1.2
+# MenuWheel 1.3
 
-Scroll a long, classic menu in File Explorer or Everything without moving the pointer to the tiny arrows at the top or bottom. Keep the pointer over the list and roll the wheel. The item under the pointer stays highlighted as the list moves. Scrolling never runs a menu command.
+Roll the mouse wheel over a long Windows menu to scroll it without aiming for the tiny arrows at the top and bottom. The highlight follows the row under the pointer. Scrolling does not run the highlighted command.
 
-| Edition | Download | Controls |
+Both editions work across applications. Choose one script and run it on its own.
+
+| Edition | Download | When to use it |
 | --- | --- | --- |
-| [Standard](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Tray menu with speed, pause, sample and exit options |
-| [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | No tray icon. Press **Ctrl+Alt+Shift+F11** to exit. |
-
-Choose one edition. Each script works on its own. Exit the running edition before starting the other.
-
-[Back to Toolbox](../)
+| [Tray](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude specific apps, adjust speed, pause scrolling or try a sample menu. |
+| [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
 
 ## Get started
 
 1. Install [AutoHotkey v2](https://www.autohotkey.com/) on Windows.
-2. Download one script from the table. If the browser displays the code, press **Ctrl+S** and keep the `.ahk` extension.
-3. Double-click the downloaded script.
+2. Download one script above. If the browser displays the code, press **Ctrl+S** and keep the `.ahk` extension.
+3. Exit any running copy of MenuWheel, then double-click the new script.
+4. Open a menu with scroll arrows at both ends. Hold the pointer over a command and roll the wheel up or down without holding any modifier keys. Press **Esc** to dismiss the menu.
 
-### Silent edition
+## Where it works
 
-MenuWheel Silent starts without a tray icon and scrolls three rows per notch. To adjust the speed, edit `rows := 3` near the top of the script, save it and restart the script. Press **Ctrl+Alt+Shift+F11** to exit MenuWheel Silent. Other AutoHotkey scripts keep running.
+MenuWheel checks the popup itself, regardless of which program opened it. Try any of these places when the menu is taller than the available screen space.
 
-### Standard edition
+- Right-click a file or folder in File Explorer, Everything or another file manager.
+- Right-click a file inside an **Open** or **Save As** dialog.
+- Open a long **Bookmarks**, **Favorites** or application submenu that uses the native Windows menu system.
 
-1. Look for its icon in the system tray, including the hidden icons menu.
-2. Right-click the tray icon and choose **Try a long menu**. Move the pointer over the 160-item sample menu, scroll in either direction, then press **Esc** to close it.
+The popup must be a classic Windows menu (window class `#32768`) with native overflow arrows and at least one hidden item. Custom menus, ordinary lists, the file list in a dialog and menus that fit on screen keep their normal scrolling behavior. Some browsers draw their own bookmarks menus.
 
-## Use it in File Explorer or Everything
+## Exclude apps in the tray edition
 
-Open a classic menu or submenu that is too tall to fit on screen. Look for scroll arrows at the top and bottom. With the pointer over the menu, roll the wheel without holding any modifier keys.
+The list starts empty. If an app already scrolls its menus or behaves unexpectedly, you can leave scrolling to that app.
 
-In Everything, right-click a file or folder in the results list. If the menu has scroll arrows, keep the pointer over a command and roll the wheel down, then up. The commands should move under the pointer while the results list stays put. Press **Esc** to dismiss the menu.
+1. Right-click the MenuWheel tray icon and select **Excluded apps...**.
+2. Choose **Browse...** to pick an executable, or enter one executable name per line. For example, enter `Everything.exe` to skip menus hosted by that process.
+3. Select **Save**. The change takes effect immediately and survives a restart.
 
-MenuWheel recognizes `explorer.exe`, `Everything.exe`, `Everything32.exe`, `Everything64.exe` and `EverythingARM64.exe`. The standard edition also recognizes its own sample menu. Menus that fit on screen, modern menus and ordinary list views keep their normal behavior.
+Names match the process that owns the menu. Matching ignores capitalization and applies to every copy of that executable name, regardless of folder. Use the exact name from Task Manager's **Details** tab. For example, `Everything.exe` and `Everything64.exe` are separate names. Paths and wildcards are not accepted.
 
-## Tray controls (standard edition)
+To enable an app again, remove its line and save. To enable every app, clear the list and save. **Cancel** or **Esc** discards unsaved edits.
 
-| Right-click option | Action |
+The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. Silent never reads or writes it.
+
+## Tray controls
+
+| Option | Action |
 | --- | --- |
-| **Try a long menu** | Open the sample without having to find a long Explorer menu. |
+| **Try a long menu** | Open a 160-item sample. Scroll, then press **Esc** to close it. |
 | **Rows per notch** | Choose 1, 3 or 5 rows. The default is 3. |
-| **Pause scrolling** | Select once to pause, then again to resume. |
-| **Exit MenuWheel** | Stop the script. |
+| **Excluded apps...** | Edit the list of apps that keep their own scrolling behavior. |
+| **Pause scrolling** | Select once to pause and again to resume. |
+| **Exit MenuWheel** | Stop the tray edition. |
 
-The standard edition resets its tray settings on exit. Neither edition changes the registry or adds itself to startup. To remove either edition, exit it and delete its script.
+Speed and pause settings reset on exit. In Silent, change `rows := 3` near the top of the script and restart it to adjust speed. **Ctrl+Alt+Shift+F11** stops only MenuWheel Silent.
 
-## If the wheel does nothing
+## Troubleshooting
 
-After updating, exit the previous copy and launch one new script. Check that the menu shows both scroll arrows and belongs to a process listed above. In the standard edition, make sure **Pause scrolling** is unchecked and try the sample menu. On Windows 11, try **Show more options** to open the classic context menu.
+- **No movement** — Check for arrows at both ends. In the tray edition, make sure scrolling is active and the app is absent from **Excluded apps...**. Test **Try a long menu** to check the wheel independently of the app.
+- **Scrolling paused on startup** — The tray edition could not load its saved exclusions. Check the file shown in the warning, correct the list, then restart the script.
+- **Only one program fails** — It may draw a custom menu or run at a higher privilege level. MenuWheel skips menus it cannot access.
+
+Neither edition adds itself to startup. To uninstall, exit MenuWheel and delete the script. If you saved exclusions, you can also delete the exclusions file.
+
+[Back to Toolbox](../)

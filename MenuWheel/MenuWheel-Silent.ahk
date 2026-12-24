@@ -1,8 +1,8 @@
 #Requires AutoHotkey v2.0
 #NoTrayIcon
 #SingleInstance Off
-; MenuWheel Silent 1.2 | Ctrl+Alt+Shift+F11 exits this script.
-; Adjust rows below to change the scrolling speed.
+; MenuWheel Silent 1.3 | Ctrl+Alt+Shift+F11 exits this script.
+; All apps, no exclusions. Adjust rows below to change the scrolling speed.
 
 A_MaxHotkeysPerInterval := 500
 rows := 3
@@ -39,10 +39,6 @@ ReadMenu() {
         pos := NumGet(pt, 0, "int64")
         win := DllCall("WindowFromPoint", "int64", pos, "ptr")
         if !win || WinGetClass(win) != "#32768"
-            return false
-        ; Everything hosts its own shell menus, even when they look like Explorer's.
-        host := WinGetProcessName(win)
-        if !RegExMatch(host, "i)^(?:explorer|Everything(?:32|64|ARM64)?)\.exe$")
             return false
         hm := SendMessage(0x1E1, 0, 0,, win,,,, 40) ; MN_GETHMENU
         if !hm
