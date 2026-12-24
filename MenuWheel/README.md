@@ -6,7 +6,7 @@ Both editions work across applications. Choose one script and run it on its own.
 
 | Edition | Download | When to use it |
 | --- | --- | --- |
-| [Tray 1.3.2](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude or include the active program, adjust speed, pause scrolling or try a sample menu. |
+| [Tray 1.3.3](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Exclude or include the active program, adjust speed, pause scrolling or try a sample menu. |
 | [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
@@ -35,10 +35,10 @@ The list starts empty. If an app already scrolls its menus or behaves unexpected
 ### Exclude or include the active program
 
 1. Bring the program to the foreground, then right-click the MenuWheel tray icon.
-2. Check the executable name in the menu. For example, **Exclude current program (Everything.exe)** turns off MenuWheel for Everything. If it is already excluded, **Include current program (Everything.exe)** restores scrolling.
-3. Select **Yes** to save the change. Select **No** to leave the list alone.
+2. Find the app's icon and executable name in the menu. If the icon is unavailable, the name still appears.
+3. Select **Exclude current program (Everything.exe)** to turn off MenuWheel for Everything, for example. The change is saved immediately without a confirmation prompt.
 
-The command applies to the executable shown. Reopen the tray menu to see the opposite action. Including a program removes its exclusion. It does not override **Pause scrolling**.
+To undo, reopen the tray menu with the same program active and select **Include current program (Everything.exe)**. This removes the exclusion. If **Pause scrolling** is checked, scrolling stays paused.
 
 MenuWheel remembers the most recent app before the tray took focus. If the name is unexpected, reactivate the intended window or use **Excluded apps...**. When MenuWheel cannot identify a program, the command is disabled. Changes to `explorer.exe` affect all File Explorer windows.
 
@@ -60,7 +60,7 @@ The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. Sil
 | --- | --- |
 | **Try a long menu** | Open a 160-item sample. Scroll, then press **Esc** to close it. |
 | **Rows per notch** | Choose 1, 3 or 5 rows. The default is 3. |
-| **Exclude current program** / **Include current program** | Show the app’s executable name and toggle its saved exclusion after confirmation. |
+| **Exclude current program** / **Include current program** | Show the app’s icon and executable name. Click once to toggle its saved exclusion. |
 | **Excluded apps...** | Edit the list of apps that keep their own scrolling behavior. |
 | **Pause scrolling** | Select once to pause and again to resume. |
 | **Exit MenuWheel** | Stop the tray edition. |

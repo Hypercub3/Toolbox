@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3.2 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.3 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -78,7 +78,7 @@ TogglePause(*) {
 
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
-    A_IconTip := "MenuWheel 1.3.2 | " state " | Excluded apps: " excluded.Count
+    A_IconTip := "MenuWheel 1.3.3 | " state " | Excluded apps: " excluded.Count
 }
 
 TryMenu(*) {
@@ -143,10 +143,31 @@ ProgramIsCurrent(target) {
     return false
 }
 
+SetProgramIcon(target) {
+    ; Clear the last app's image even if the new window has no usable icon.
+    try A_TrayMenu.SetIcon(programItem, "")
+    if !target
+        return
+    ; Copy the window's small icon. The original handle belongs to the app.
+    try {
+        iconHandle := SendMessage(0x007F, 0, 0,, target.win,,,, 30) ; WM_GETICON, ICON_SMALL
+        if iconHandle {
+            A_TrayMenu.SetIcon(programItem, "HICON:*" iconHandle)
+            return
+        }
+    }
+    ; Apps without a window icon often have one embedded in their executable.
+    try {
+        if ProgramIsCurrent(target)
+            A_TrayMenu.SetIcon(programItem, WinGetProcessPath(target.win))
+    }
+}
+
 RefreshProgramItem() {
     target := lastProgram
     if !listReady || !ProgramIsCurrent(target) {
         A_TrayMenu.Disable(programItem)
+        SetProgramIcon(0)
         A_TrayMenu.Rename(programItem, listReady ? "No active program" : "Exclusions unavailable")
         return
     }
@@ -157,22 +178,16 @@ RefreshProgramItem() {
     A_TrayMenu.Rename(programItem, caption)
     A_TrayMenu.Add(programItem, ToggleProgram.Bind(target, include))
     A_TrayMenu.Enable(programItem)
+    SetProgramIcon(target)
 }
 
 ToggleProgram(target, include, *) {
     name := target.name
     if !listReady || !ProgramIsCurrent(target) || excluded.Has(name) != include {
         RefreshProgramItem()
-        MsgBox("Activate the program and reopen the tray menu to check its current status.", "MenuWheel", "Iconi")
         return
     }
-    question := include ? "Restore MenuWheel scrolling for " name "?" : "Exclude " name " from MenuWheel?"
-    if MsgBox(question "`n`nThis affects all windows using that executable name.", "MenuWheel", "YesNo Icon? Default2") != "Yes"
-        return
-
-    ; Preserve other changes made while the confirmation was open.
-    if excluded.Has(name) != include
-        return
+    ; Change only the named app. ApplyExclusions commits the new list on success.
     apps := excluded.Clone()
     if include
         apps.Delete(name)
