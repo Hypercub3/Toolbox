@@ -6,7 +6,7 @@ Both editions work across applications. Choose one script and run it on its own.
 
 | Edition | Download | When to use it |
 | --- | --- | --- |
-| [Tray 1.3.6](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Manage exclusions, adjust speed and see when scrolling is paused. |
+| [Tray 1.3.5](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Manage exclusions, adjust speed and see when scrolling is paused. |
 | [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
@@ -53,9 +53,9 @@ The popup must be a classic Windows menu (window class `#32768`) with native ove
 | Icon | State |
 | --- | --- |
 | ![Mint menu lines](./icons/active.png) | **Running.** The wheel scrolls supported menus except in excluded apps. |
-| ![Amber pause bars](./icons/paused.png) | **Paused.** Select **Resume scrolling** to start scrolling again. |
+| ![Amber pause bars](./icons/paused.png) | **Paused.** Select **Pause scrolling** again to resume. |
 
-The tray and command icons are built into `MenuWheel.ahk`. The PNGs are documentation previews. The speed submenu marks the selected value with a mint checkmark. The active program and excluded apps keep their own icons when available.
+Both icons are built into `MenuWheel.ahk`. You only need the script. The PNGs shown here are documentation previews.
 
 ## Exclude apps in the tray edition
 
@@ -64,10 +64,10 @@ The list starts empty. If an app already scrolls its menus or behaves unexpected
 ### Exclude or include the active program
 
 1. Bring the program to the foreground, then right-click the MenuWheel tray icon.
-2. Find the app's icon and executable name in the menu. If the icon is unavailable, a window symbol appears beside the name.
+2. Find the app's icon and executable name in the menu. If the icon is unavailable, the name still appears.
 3. Select **Exclude current program (Everything.exe)** to turn off MenuWheel for Everything, for example. The change is saved immediately without a confirmation prompt.
 
-To undo, reopen the tray menu with the same program active and select **Include current program (Everything.exe)**. This removes the exclusion. If scrolling is paused, select **Resume scrolling** to resume.
+To undo, reopen the tray menu with the same program active and select **Include current program (Everything.exe)**. This removes the exclusion. If **Pause scrolling** is checked, scrolling stays paused.
 
 MenuWheel remembers the most recent app before the tray took focus. If the name is unexpected, reactivate the intended window or use **Excluded apps → Edit list...**. When MenuWheel cannot identify a program, the command is disabled. Changes to `explorer.exe` affect all File Explorer windows.
 
@@ -75,7 +75,7 @@ MenuWheel remembers the most recent app before the tray took focus. If the name 
 
 Right-click the tray icon and open **Excluded apps**. The number in parentheses is the count of saved exclusions. The submenu lists them alphabetically, including apps that are closed.
 
-Each entry shows the application's icon when available. For a portable app with a generic icon, bring the app to the foreground once or use **Edit list... → Browse...** to select its executable and save. If the executable has no usable icon, MenuWheel shows a matching window symbol.
+Each entry shows the application's icon when available. For a portable app with a generic icon, bring the app to the foreground once or use **Edit list... → Browse...** to select its executable and save. If the executable has no usable icon, MenuWheel shows a generic Windows icon.
 
 Select **Include Everything.exe**, for example, to remove that exclusion immediately. The count and the active program command update together. When the list is empty, the submenu shows **No excluded apps**.
 
@@ -99,7 +99,7 @@ The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. It 
 | **Rows per notch** | Choose 1, 3 or 5 rows. The default is 3. |
 | **Exclude current program** / **Include current program** | Show the app’s icon and executable name. Click once to toggle its saved exclusion. |
 | **Excluded apps** | Review the list, include an app with one click or select **Edit list...** to make several changes. |
-| **Pause scrolling** / **Resume scrolling** | Amber pause bars stop scrolling. The mint play button resumes it. |
+| **Pause scrolling** | The tray icon changes to a pause symbol and the menu item gets a checkmark. Select it again to resume and restore the normal icon. |
 | **Exit MenuWheel** | Stop the tray edition. |
 
 Speed and pause settings reset on exit. In Silent, change `rows := 3` near the top of the script and restart it to adjust speed. **Ctrl+Alt+Shift+F11** stops only MenuWheel Silent.
