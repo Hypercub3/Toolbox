@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3.4 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.5 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -40,6 +40,8 @@ if FileExist(exclusionsPath) {
         MsgBox("Scrolling paused because the exclusion list could not be read.`n`n" err.Message "`n`nCheck " exclusionsPath " before resuming.", "MenuWheel", "Icon!")
     }
 }
+iconCache := EnvGet("LOCALAPPDATA") "\MenuWheel\IconPaths.txt"
+iconPaths := ReadIconPaths()
 speedMenu := Menu()
 for n in [1, 3, 5]
     speedMenu.Add(n (n = 1 ? " row" : " rows"), SetRows.Bind(n))
@@ -78,25 +80,85 @@ TogglePause(*) {
 }
 
 UpdatePauseState() {
-    if paused {
+    if paused
         A_TrayMenu.Check("Pause scrolling")
-        ; Use AutoHotkey's built-in Pause icon. No separate icon file is needed.
-        try {
-            TraySetIcon(A_AhkPath, -207)
-        } catch {
-            ; Fall back to the Windows warning icon for custom interpreter builds.
-            try TraySetIcon("HICON:*" DllCall("LoadIconW", "ptr", 0, "ptr", 32515, "ptr"))
-        }
-    } else {
+    else
         A_TrayMenu.Uncheck("Pause scrolling")
-        try TraySetIcon("*")
+    try {
+        handle := MakeTrayIcon(paused)
+        try {
+            ; Let AutoHotkey copy the icon before releasing the original handle.
+            TraySetIcon("HICON:*" handle)
+        } finally {
+            DllCall("DestroyIcon", "ptr", handle)
+        }
+    } catch {
+        if paused {
+            try TraySetIcon(A_AhkPath, -207)
+        } else {
+            try TraySetIcon("*")
+        }
     }
+}
+
+MakeTrayIcon(isPaused) {
+    ; Embedded 32px wheel with mint menu lines or amber pause bars.
+    ; Rows mirror vertically. Each character selects a 32-bit ARGB color.
+    if isPaused {
+        palette := [0x00000000, 0xFF070F2B, 0xFFFFB719, 0xFFF7FBFF, 0x70FFB719, 0xCFFFB719,
+            0x10FFB719, 0xFFF0AD1A, 0xFFB2831F, 0xFF836322, 0xFF161E38, 0xFF7F8595,
+            0xFFD9DEE5, 0xFFCACFD7, 0xFF644E24, 0xFFACB1BD]
+        lines := ["00045222222222222222222222254000", "06527899999999999999999999872560",
+            "05291111111111111111111111119250", "42911111111111111111111111111924",
+            "57111111111111111111111111111175", "28111111111111111111111111111182",
+            "29111ABC3CBA11111111111111111192", "2911AD33333DA1111111111111111192",
+            "2911B3333333B111E22E111E22E11192", "2911C3333333C1112222111222211192",
+            "29113333333331112222111222211192", "29113333333331112222111222211192",
+            "29113F11111F31112222111222211192", "29113F11111F31112222111222211192",
+            "29113333333331112222111222211192", "29113333333331112222111222211192"]
+    } else {
+        palette := [0x00000000, 0xFF070F2B, 0xFF07E8BB, 0xFFF7FBFF, 0x7007E8BB, 0xCF07E8BB,
+            0x1007E8BB, 0xFF07DAB2, 0xFF07A48E, 0xFF077C73, 0xFF161E38, 0xFF7F8595,
+            0xFFD9DEE5, 0xFFCACFD7, 0xFF076061, 0xFF07BFA0, 0xFF071D34, 0xFFACB1BD]
+        lines := ["00045222222222222222222222254000", "06527899999999999999999999872560",
+            "05291111111111111111111111119250", "42911111111111111111111111111924",
+            "57111111111111111111111111111175", "28111111111111111111111111111182",
+            "29111ABC3CBA11111111111111111192", "2911AD33333DA1111111111111111192",
+            "2911B3333333B11E22222222222E1192", "2911C3333333C1122222222222221192",
+            "291133333333311F22222222222F1192", "291133333333311G99999999999G1192",
+            "29113H11111H31111111111111111192", "29113H11111H31111111111111111192",
+            "291133333333311E72222222227E1192", "29113333333331172222222222271192"]
+    }
+
+    ; BITMAPINFOHEADER followed by 32-bit color pixels and a 1-bit AND mask.
+    ; The height in an icon resource includes both planes.
+    bits := Buffer(40 + 32 * 32 * 4 + 32 * 4, 0)
+    NumPut("uint", 40, "int", 32, "int", 64, "ushort", 1, "ushort", 32, bits)
+    Loop 32 {
+        y := A_Index - 1
+        line := lines[Min(y + 1, 32 - y)]
+        Loop 32 {
+            x := A_Index - 1
+            color := palette[InStr("0123456789ABCDEFGH", SubStr(line, x + 1, 1))]
+            NumPut("uint", color, bits, 40 + (32 * y + x) * 4)
+            if !color {
+                pos := 40 + 4096 + 4 * y + (x // 8)
+                mask := NumGet(bits, pos, "uchar") | (128 >> Mod(x, 8))
+                NumPut("uchar", mask, bits, pos)
+            }
+        }
+    }
+    hIcon := DllCall("CreateIconFromResourceEx", "ptr", bits, "uint", bits.Size,
+        "int", true, "uint", 0x30000, "int", 32, "int", 32, "uint", 0, "ptr")
+    if !hIcon
+        throw OSError()
+    return hIcon
 }
 
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
     countText := listReady ? excluded.Count : "unavailable"
-    A_IconTip := "MenuWheel 1.3.4 | " state " | Excluded apps: " countText
+    A_IconTip := "MenuWheel 1.3.5 | " state " | Excluded apps: " countText
 }
 
 TryMenu(*) {
@@ -197,6 +259,16 @@ RefreshProgramItem() {
     A_TrayMenu.Add(programItem, ToggleProgram.Bind(target, include))
     A_TrayMenu.Enable(programItem)
     SetProgramIcon(target)
+    ; Learn the location of an excluded portable app the first time it gains focus.
+    if include {
+        try {
+            path := WinGetProcessPath(target.win)
+            if iconPaths.Get(target.name, "") != path && LocalIconPath(path, target.name) {
+                SetExclusionIcon(target.name, path)
+                SaveIconPaths()
+            }
+        }
+    }
 }
 
 ToggleProgram(target, include, *) {
@@ -208,6 +280,93 @@ ToggleProgram(target, include, *) {
     SetProgramExclusion(name, include)
 }
 
+; Icon locations are optional. Exclusions always match by executable name.
+LocalIconPath(path, name) {
+    if !RegExMatch(path, 'i)^[A-Z]:\\[^:*?"<>|\x00-\x1f]+\.exe$')
+        return false
+    SplitPath(path, &leaf)
+    if StrCompare(leaf, name, "Locale") != 0
+        return false
+    try {
+        kind := DriveGetType(SubStr(path, 1, 3))
+        return (kind = "Fixed" || kind = "Removable" || kind = "RAMDisk") && FileExist(path)
+    }
+    return false
+}
+
+ReadIconPaths() {
+    paths := Map()
+    paths.CaseSense := "Locale"
+    try {
+        for path in StrSplit(FileRead(iconCache, "UTF-8"), "`n", "`r") {
+            SplitPath(path, &name)
+            if excluded.Has(name) && LocalIconPath(path, name)
+                paths[name] := path
+        }
+    }
+    return paths
+}
+
+SaveIconPaths() {
+    if !listReady
+        return
+    ; Save only paths of excluded apps, never a history of foreground windows.
+    try {
+        data := ""
+        for name, _ in excluded {
+            if iconPaths.Has(name)
+                data .= iconPaths[name] "`n"
+        }
+        if data = "" && !FileExist(iconCache)
+            return
+        SplitPath(iconCache, , &folder)
+        DirCreate(folder)
+        outFile := FileOpen(iconCache, "w", "UTF-8")
+        try {
+            outFile.Write(data)
+        } finally {
+            outFile.Close()
+        }
+    }
+}
+
+FindIconPath(name) {
+    try {
+        path := ProcessGetPath(name)
+        if LocalIconPath(path, name)
+            return path
+    }
+    if iconPaths.Has(name) && LocalIconPath(iconPaths[name], name)
+        return iconPaths[name]
+    for root in ["HKCU", "HKLM"] {
+        try {
+            path := Trim(RegRead(root "\Software\Microsoft\Windows\CurrentVersion\App Paths\" name, , ""), ' "')
+            if LocalIconPath(path, name)
+                return path
+        }
+    }
+    for folder in [A_WinDir, A_WinDir "\System32"] {
+        if LocalIconPath(folder "\" name, name)
+            return folder "\" name
+    }
+    return ""
+}
+
+ExclusionCaption(name) => "Include " StrReplace(name, "&", "&&")
+
+SetExclusionIcon(name, path) {
+    caption := ExclusionCaption(name)
+    if path != "" {
+        try {
+            exclusionMenu.SetIcon(caption, path)
+            iconPaths[name] := path
+            return
+        }
+    }
+    ; Windows' shared application icon is a fallback for unresolved names.
+    try exclusionMenu.SetIcon(caption, "HICON:*" DllCall("LoadIconW", "ptr", 0, "ptr", 32512, "ptr"))
+}
+
 RefreshExclusionMenu() {
     exclusionMenu.Delete()
     exclusionMenu.Add("Edit list...", EditExclusions)
@@ -215,6 +374,7 @@ RefreshExclusionMenu() {
     label := listReady ? "Excluded apps (" excluded.Count ")" : "Excluded apps (unavailable)"
     A_TrayMenu.Rename("4&", label)
     if !listReady || !excluded.Count {
+        SaveIconPaths()
         status := listReady ? "No excluded apps" : "Could not load exclusions"
         exclusionMenu.Add(status, (*) => 0)
         exclusionMenu.Disable(status)
@@ -222,9 +382,10 @@ RefreshExclusionMenu() {
     }
     ; Use saved names, including programs which are not running.
     for name in StrSplit(Sort(ExclusionText(excluded)), "`n") {
-        caption := "Include " StrReplace(name, "&", "&&")
-        exclusionMenu.Add(caption, SetProgramExclusion.Bind(name, true))
+        exclusionMenu.Add(ExclusionCaption(name), SetProgramExclusion.Bind(name, true))
+        SetExclusionIcon(name, FindIconPath(name))
     }
+    SaveIconPaths()
 }
 
 SetProgramExclusion(name, include, *) {
@@ -282,6 +443,8 @@ BrowseApp(btn, *) {
     if !path
         return
     SplitPath(path, &name)
+    if LocalIconPath(path, name)
+        iconPaths[name] := path
     AppendName(btn.Gui["Names"], name)
 }
 

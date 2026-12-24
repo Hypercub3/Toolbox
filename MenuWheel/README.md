@@ -6,7 +6,7 @@ Both editions work across applications. Choose one script and run it on its own.
 
 | Edition | Download | When to use it |
 | --- | --- | --- |
-| [Tray 1.3.4](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Manage exclusions, adjust speed and see when scrolling is paused. |
+| [Tray 1.3.5](./MenuWheel.ahk) | [MenuWheel.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel.ahk) | Manage exclusions, adjust speed and see when scrolling is paused. |
 | [Silent](./MenuWheel-Silent.ahk) | [MenuWheel-Silent.ahk](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/MenuWheel-Silent.ahk) | Scroll in every supported app with no tray icon or exclusion list. Press **Ctrl+Alt+Shift+F11** to exit. |
 
 ![Illustration of the sample menu scrolling three rows per wheel notch under a stationary pointer.](./demo.svg)
@@ -28,6 +28,15 @@ MenuWheel checks the popup itself, regardless of which program opened it. Try an
 
 The popup must be a classic Windows menu (window class `#32768`) with native overflow arrows and at least one hidden item. Custom menus, ordinary lists, the file list in a dialog and menus that fit on screen keep their normal scrolling behavior. Some browsers draw their own bookmarks menus.
 
+## Tray icons
+
+| Icon | State |
+| --- | --- |
+| ![Mint menu lines](./icons/active.png) | **Running.** The wheel scrolls supported menus except in excluded apps. |
+| ![Amber pause bars](./icons/paused.png) | **Paused.** Select **Pause scrolling** again to resume. |
+
+Both icons are built into `MenuWheel.ahk`. You only need the script. The PNGs shown here are documentation previews.
+
 ## Exclude apps in the tray edition
 
 The list starts empty. If an app already scrolls its menus or behaves unexpectedly, you can leave scrolling to that app.
@@ -46,6 +55,8 @@ MenuWheel remembers the most recent app before the tray took focus. If the name 
 
 Right-click the tray icon and open **Excluded apps**. The number in parentheses is the count of saved exclusions. The submenu lists them alphabetically, including apps that are closed.
 
+Each entry shows the application's icon when available. For a portable app with a generic icon, bring the app to the foreground once or use **Edit list... → Browse...** to select its executable and save. If the executable has no usable icon, MenuWheel shows a generic Windows icon.
+
 Select **Include Everything.exe**, for example, to remove that exclusion immediately. The count and the active program command update together. When the list is empty, the submenu shows **No excluded apps**.
 
 ### Add or remove apps manually
@@ -58,7 +69,7 @@ Names match the process that owns the menu. Matching ignores capitalization and 
 
 To enable an app again, remove its line and save. To enable every app, clear the list and save. **Cancel** or **Esc** discards unsaved edits.
 
-The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. Silent never reads or writes it.
+The tray edition creates `%APPDATA%\MenuWheel\Exclusions.txt` when you save. It also caches local executable paths for excluded apps in `%LOCALAPPDATA%\MenuWheel\IconPaths.txt` so their icons can appear after a restart. Deleting the icon cache leaves the exclusions intact. Silent uses neither file.
 
 ## Tray controls
 
@@ -79,6 +90,6 @@ Speed and pause settings reset on exit. In Silent, change `rows := 3` near the t
 - **Scrolling paused on startup** — The tray edition could not load its saved exclusions. Check the file shown in the warning, correct the list, then restart the script.
 - **Only one program fails** — It may draw a custom menu or run at a higher privilege level. MenuWheel skips menus it cannot access.
 
-Neither edition adds itself to startup. To uninstall, exit MenuWheel and delete the script. If you saved exclusions, you can also delete the exclusions file.
+Neither edition adds itself to startup. To uninstall, exit MenuWheel and delete the script. If you saved exclusions, you can also delete the exclusions file and icon cache.
 
 [Back to Toolbox](../)
