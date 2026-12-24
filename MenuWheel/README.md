@@ -30,11 +30,13 @@ Save [Update-MenuWheel.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/
 Each run checks the current files on the Toolbox `main` branch. It installs missing editions and replaces changed copies of `MenuWheel.ahk` and `MenuWheel-Silent.ahk`. To target a different existing folder, pass `-Folder 'C:\Tools\MenuWheel'`.
 
 - The updater checks file contents against GitHub's Git object IDs. It stages downloads before installing them. If AutoHotkey v2 is installed at `%ProgramFiles%\AutoHotkey\v2\AutoHotkey64.exe`, it also validates each downloaded script.
-- Replaced files are backed up under `Backups\MenuWheel` in the destination folder. **Edits made directly to either script are replaced.** Reapply any custom settings from the backup. The separate exclusion list and icon cache are untouched.
-- If installation fails, the updater attempts to roll back the changes. It leaves files edited by another process alone.
+- The updater validates downloads in the Windows temporary directory. It opens the existing scripts for writing and verifies backups under `Backups\MenuWheel` before changing their contents. **Edits made directly to either script are replaced.** Reapply any custom settings from the backup. The separate exclusion list and icon cache are untouched.
+- If Windows reports a temporary file lock, the updater retries for up to 17 seconds per operation. If the lock persists, close the program using the named file or wait for sync to finish, then rerun the updater. If a write fails, the updater attempts to restore the original contents.
 - Exit and relaunch the edition you use after an update. The updater runs on demand and never starts or stops either edition.
 
 [Review the updater source](./Update-MenuWheel.ps1)
+
+**Upgrading an older updater:** If you see an error mentioning `File.Replace` or `Exception calling "Replace"`, download the current [Update-MenuWheel.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/MenuWheel/Update-MenuWheel.ps1) over your old copy and run it again. The updater only refreshes the two AutoHotkey scripts.
 
 ## Where it works
 
