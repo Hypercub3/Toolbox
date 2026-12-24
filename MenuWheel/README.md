@@ -1,6 +1,6 @@
-# MenuWheel 1.1
+# MenuWheel 1.2
 
-Scroll a long, classic File Explorer menu without moving the pointer to the tiny arrows at the top or bottom. Keep the pointer over the list and roll the wheel. The item under the pointer stays highlighted as the list moves. Scrolling never runs a menu command.
+Scroll a long, classic menu in File Explorer or Everything without moving the pointer to the tiny arrows at the top or bottom. Keep the pointer over the list and roll the wheel. The item under the pointer stays highlighted as the list moves. Scrolling never runs a menu command.
 
 | Edition | Download | Controls |
 | --- | --- | --- |
@@ -28,11 +28,13 @@ MenuWheel Silent starts without a tray icon and scrolls three rows per notch. To
 1. Look for its icon in the system tray, including the hidden icons menu.
 2. Right-click the tray icon and choose **Try a long menu**. Move the pointer over the 160-item sample menu, scroll in either direction, then press **Esc** to close it.
 
-## Use it in File Explorer
+## Use it in File Explorer or Everything
 
 Open a classic menu or submenu that is too tall to fit on screen. Look for scroll arrows at the top and bottom. With the pointer over the menu, roll the wheel without holding any modifier keys.
 
-MenuWheel handles classic popup menus owned by `explorer.exe` and its own sample menu. Menus that fit on screen, modern menus and menus in other apps are outside its scope.
+In Everything, right-click a file or folder in the results list. If the menu has scroll arrows, keep the pointer over a command and roll the wheel down, then up. The commands should move under the pointer while the results list stays put. Press **Esc** to dismiss the menu.
+
+MenuWheel recognizes `explorer.exe`, `Everything.exe`, `Everything32.exe`, `Everything64.exe` and `EverythingARM64.exe`. The standard edition also recognizes its own sample menu. Menus that fit on screen, modern menus and ordinary list views keep their normal behavior.
 
 ## Tray controls (standard edition)
 
@@ -47,4 +49,4 @@ The standard edition resets its tray settings on exit. Neither edition changes t
 
 ## If the wheel does nothing
 
-Check that the menu belongs to File Explorer and shows both scroll arrows. In the standard edition, make sure **Pause scrolling** is unchecked and try the sample menu. On Windows 11, try **Show more options** to open the classic context menu.
+After updating, exit the previous copy and launch one new script. Check that the menu shows both scroll arrows and belongs to a process listed above. In the standard edition, make sure **Pause scrolling** is unchecked and try the sample menu. On Windows 11, try **Show more options** to open the classic context menu.

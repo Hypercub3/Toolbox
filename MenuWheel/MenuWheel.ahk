@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.1 | Wheel scrolling for overflowing classic Windows Explorer menus.
+; MenuWheel 1.2 | Wheel scrolling for long classic menus in File Explorer and Everything.
 ; Run with AutoHotkey v2. Right-click the tray icon to test, pause or exit.
 ; No clicks, keystrokes, registry edits, saved settings or startup entries.
 
@@ -56,7 +56,7 @@ TogglePause(*) {
 }
 
 UpdateTip() {
-    A_IconTip := "MenuWheel 1.1 | " (paused ? "Paused" : "Explorer | " rows (rows = 1 ? " row" : " rows") " per notch")
+    A_IconTip := "MenuWheel 1.2 | " (paused ? "Paused" : "Explorer / Everything | " rows (rows = 1 ? " row" : " rows") " per notch")
 }
 
 TryMenu(*) {
@@ -88,7 +88,9 @@ ReadMenu() {
         win := DllCall("WindowFromPoint", "int64", pos, "ptr")
         if !win || WinGetClass(win) != "#32768"
             return false
-        if WinGetProcessName(win) != "explorer.exe" && (!samplePID || WinGetPID(win) != samplePID)
+        ; Everything hosts its own shell menus, even when they look like Explorer's.
+        host := WinGetProcessName(win)
+        if !RegExMatch(host, "i)^(?:explorer|Everything(?:32|64|ARM64)?)\.exe$") && (!samplePID || WinGetPID(win) != samplePID)
             return false
         hm := SendMessage(0x1E1, 0, 0,, win,,,, 40) ; MN_GETHMENU
         if !hm
