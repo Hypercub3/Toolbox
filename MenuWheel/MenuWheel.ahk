@@ -1,6 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
-; MenuWheel 1.3.1 | Wheel scrolling for long native Windows menus in any app.
+; MenuWheel 1.3.2 | Wheel scrolling for long native Windows menus in any app.
 ; Run with AutoHotkey v2. Right-click the tray icon to configure scrolling and app exclusions.
 ; The optional exclusion list is stored in %AppData%\MenuWheel\Exclusions.txt.
 
@@ -46,7 +46,9 @@ for n in [1, 3, 5]
 A_TrayMenu.Delete()
 A_TrayMenu.Add("Try a long menu", TryMenu)
 A_TrayMenu.Add("Rows per notch", speedMenu)
-A_TrayMenu.Add("Exclude current program", ExcludeCurrentProgram)
+programItem := "3&" ; Third tray item, addressed by position as its caption changes.
+A_TrayMenu.Add("No active program", (*) => 0)
+A_TrayMenu.Disable(programItem)
 A_TrayMenu.Add("Excluded apps...", EditExclusions)
 A_TrayMenu.Add("Pause scrolling", TogglePause)
 if paused
@@ -76,7 +78,7 @@ TogglePause(*) {
 
 UpdateTip() {
     state := paused ? "Paused" : rows (rows = 1 ? " row" : " rows") " per notch"
-    A_IconTip := "MenuWheel 1.3.1 | " state " | Excluded apps: " excluded.Count
+    A_IconTip := "MenuWheel 1.3.2 | " state " | Excluded apps: " excluded.Count
 }
 
 TryMenu(*) {
@@ -104,14 +106,14 @@ ExclusionText(apps) {
     return RTrim(names, "`n")
 }
 
-; The taskbar can take focus before the user opens the tray menu.
-; Remember only the last app's window and PID. Read its name on request.
+; Ignore foreground changes caused by opening the tray. Only keep one target.
 RememberProgram() {
     global lastProgram
     static previous := 0, ownPID := DllCall("GetCurrentProcessId", "uint")
     win := DllCall("GetForegroundWindow", "ptr")
     if !win || win = previous
         return
+    nextApp := 0
     try {
         cls := WinGetClass(win)
         pid := WinGetPID(win)
@@ -120,46 +122,82 @@ RememberProgram() {
             return
         if RegExMatch(cls, "i)^(Shell_TrayWnd|Shell_SecondaryTrayWnd|NotifyIconOverflowWindow|TopLevelWindowForOverflowXamlIsland|XamlExplorerHostIslandWindow)$")
             return
-        if cls = "Progman" || cls = "WorkerW" {
-            lastProgram := 0
-            return
+        if cls != "Progman" && cls != "WorkerW" {
+            name := WinGetProcessName(win)
+            if RegExMatch(name, "i)\.exe$")
+                nextApp := {win: win, pid: pid, name: name}
         }
-        lastProgram := {win: win, pid: pid}
     } catch {
-        lastProgram := 0
+        ; An inaccessible or closed window must not leave the previous app selected.
+        nextApp := 0
+    }
+    lastProgram := nextApp
+    RefreshProgramItem()
+}
+
+ProgramIsCurrent(target) {
+    ; The tray itself may have focus. Validate the original window and process.
+    try {
+        return target && WinGetPID(target.win) = target.pid && WinGetProcessName(target.win) = target.name
+    }
+    return false
+}
+
+RefreshProgramItem() {
+    target := lastProgram
+    if !listReady || !ProgramIsCurrent(target) {
+        A_TrayMenu.Disable(programItem)
+        A_TrayMenu.Rename(programItem, listReady ? "No active program" : "Exclusions unavailable")
+        return
+    }
+    ; Bind the menu action to the same program and state used to draw its label.
+    include := excluded.Has(target.name)
+    action := include ? "Include current program" : "Exclude current program"
+    caption := action " (" StrReplace(target.name, "&", "&&") ")"
+    A_TrayMenu.Rename(programItem, caption)
+    A_TrayMenu.Add(programItem, ToggleProgram.Bind(target, include))
+    A_TrayMenu.Enable(programItem)
+}
+
+ToggleProgram(target, include, *) {
+    name := target.name
+    if !listReady || !ProgramIsCurrent(target) || excluded.Has(name) != include {
+        RefreshProgramItem()
+        MsgBox("Activate the program and reopen the tray menu to check its current status.", "MenuWheel", "Iconi")
+        return
+    }
+    question := include ? "Restore MenuWheel scrolling for " name "?" : "Exclude " name " from MenuWheel?"
+    if MsgBox(question "`n`nThis affects all windows using that executable name.", "MenuWheel", "YesNo Icon? Default2") != "Yes"
+        return
+
+    ; Preserve other changes made while the confirmation was open.
+    if excluded.Has(name) != include
+        return
+    apps := excluded.Clone()
+    if include
+        apps.Delete(name)
+    else
+        apps[name] := true
+    if !ApplyExclusions(ExclusionText(apps))
+        return
+
+    ; Mirror only this change in the editor, leaving other unsaved edits intact.
+    if panel && DllCall("IsWindowVisible", "ptr", panel.Hwnd) {
+        field := panel["Names"]
+        if include
+            RemoveName(field, name)
+        else
+            AppendName(field, name)
     }
 }
 
-ExcludeCurrentProgram(*) {
-    target := lastProgram
-    if !listReady {
-        MsgBox("Resolve the error loading your exclusions before adding a program.", "MenuWheel", "Icon!")
-        return
+RemoveName(field, name) {
+    remaining := ""
+    for line in StrSplit(field.Value, "`n", "`r") {
+        if StrCompare(Trim(line), name, "Locale") != 0
+            remaining .= line "`n"
     }
-    name := ""
-    try {
-        if target && WinGetPID(target.win) = target.pid
-            name := WinGetProcessName(target.win)
-    }
-    if !name {
-        MsgBox("Activate the program you want to exclude, then open this tray menu again.", "MenuWheel", "Iconi")
-        return
-    }
-    if excluded.Has(name) {
-        MsgBox(name " is already excluded. Remove it in Excluded apps... to restore scrolling.", "MenuWheel", "Iconi")
-        return
-    }
-    if MsgBox("Exclude " name " from MenuWheel?`n`nThis affects all windows using that executable name.", "Exclude current program", "YesNo Icon? Default2") != "Yes"
-        return
-
-    ; Use the latest saved list in case the editor was used during confirmation.
-    if excluded.Has(name)
-        return
-    if !ApplyExclusions(ExclusionText(excluded) "`n" name)
-        return
-    ; Keep a visible editor in sync without saving or discarding its other edits.
-    if panel && DllCall("IsWindowVisible", "ptr", panel.Hwnd)
-        AppendName(panel["Names"], name)
+    field.Value := SubStr(remaining, 1, -1)
 }
 
 EditExclusions(*) {
@@ -191,7 +229,7 @@ BrowseApp(btn, *) {
 
 AppendName(field, name) {
     for line in StrSplit(field.Value, "`n", "`r") {
-        if Trim(line) = name
+        if StrCompare(Trim(line), name, "Locale") = 0
             return
     }
     current := RTrim(field.Value, " `t`r`n")
@@ -234,6 +272,7 @@ ApplyExclusions(raw) {
     }
     excluded := apps
     listReady := true
+    RefreshProgramItem()
     UpdateTip()
     return true
 }
