@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" role="img" aria-labelledby="title desc">
+  <title id="title">Prepend Media Created Date in File Explorer</title>
+  <desc id="desc">Right-click MyClip.mp4 in File Explorer, choose Prepend Media Created Date, and the file is renamed to 2026.12.25-02.08 MyClip.mp4.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif }
+    .step1, .step2, .before, .menu { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .step1, .step2, .step3, .before, .after, .menu {
+        animation: s1 8s step-end infinite;
+      }
+      .step2, .menu { animation-name: s2 }
+      .step3, .after { animation-name: s3 }
+      .before { animation-name: orig }
+    }
+    @keyframes s1   { 0% { opacity: 1 } 28% { opacity: 0 } }
+    @keyframes s2   { 0% { opacity: 0 } 28% { opacity: 1 } 62% { opacity: 0 } }
+    @keyframes s3   { 0% { opacity: 0 } 62% { opacity: 1 } }
+    @keyframes orig { 0% { opacity: 1 } 62% { opacity: 0 } }
+  </style>
+  <rect width="720" height="276" rx="16" fill="#10233c"/>
+  <text x="28" y="34" fill="#79e0d0" font-size="15" font-weight="bold" letter-spacing="2">PREPEND MEDIA DATE</text>
+  <g fill="white" font-size="21" font-weight="bold">
+    <text class="step1" x="27" y="66">1. Select one or more media files in File Explorer.</text>
+    <text class="step2" x="27" y="66">2. Right-click and choose Prepend Media Created Date.</text>
+    <text class="step3" x="27" y="66">3. The media creation date is prepended in local time.</text>
+  </g>
+  <!-- File Explorer window -->
+  <rect x="24" y="88" width="672" height="163" rx="11" fill="none" stroke="#79e0d0" stroke-width="3"/>
+  <rect x="30" y="94" width="660" height="151" rx="6" fill="#f8fafc"/>
+  <text x="47" y="121" fill="#152a43" font-size="17" font-weight="bold">File Explorer — Videos</text>
+  <!-- Column headers -->
+  <text x="86" y="143" fill="#64748b" font-size="13" font-weight="bold">Name</text>
+  <text x="440" y="143" fill="#64748b" font-size="13" font-weight="bold">Media created</text>
+  <line x1="46" y1="150" x2="674" y2="150" stroke="#dbe5f0" stroke-width="1"/>
+  <!-- File row -->
+  <rect x="46" y="157" width="628" height="44" rx="4" fill="#e4edf6"/>
+  <rect class="after" x="46" y="157" width="628" height="44" rx="4" fill="#c6f4eb"/>
+  <!-- Video file icon -->
+  <rect x="57" y="168" width="20" height="22" rx="2" fill="#3b82f6"/>
+  <polygon points="64,174 64,184 73,179" fill="white"/>
+  <!-- Filename before / after -->
+  <g fill="#152a43" font-size="18" font-weight="bold">
+    <text class="before" x="86" y="185">MyClip.mp4</text>
+    <text class="after" x="86" y="185">2026.12.25-02.08 MyClip.mp4</text>
+  </g>
+  <text x="440" y="185" fill="#435770" font-size="15">12/25/2026 2:08 AM</text>
+  <!-- Metadata note -->
+  <text x="47" y="226" fill="#435770" font-size="14">Reads Shell Media created / Date taken, with ffprobe fallback for MKV, WEBM, MOV &amp; FLAC.</text>
+  <!-- Context menu popup (Step 2) -->
+  <g class="menu">
+    <rect x="198" y="168" width="256" height="92" rx="6" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="216" y="191" fill="#475569" font-size="14">Open</text>
+    <rect x="204" y="201" width="244" height="28" rx="4" fill="#10233c"/>
+    <text x="216" y="220" fill="#79e0d0" font-size="14" font-weight="bold">Prepend Media Created Date</text>
+    <text x="216" y="247" fill="#475569" font-size="14">Properties</text>
+  </g>
+</svg>

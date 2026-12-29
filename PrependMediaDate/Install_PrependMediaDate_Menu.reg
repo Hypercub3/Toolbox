@@ -1,0 +1,9 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\PrependMediaDate]
+@="Prepend Media Created Date"
+"Icon"="imageres.dll,-5301"
+"MultiSelectModel"="Player"
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\PrependMediaDate\command]
+@="powershell.exe -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File \"C:\\Scripts\\PrependMediaDate.ps1\" -Path \"%1\""
