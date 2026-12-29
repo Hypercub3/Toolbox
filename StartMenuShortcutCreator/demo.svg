@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" role="img" aria-labelledby="title desc">
+  <title id="title">Start Menu Shortcut Creator via Send to</title>
+  <desc id="desc">Right-click a file in File Explorer, choose Send to Start Menu Programs (create shortcut), enter a custom shortcut name, and a .lnk shortcut is created in Start Menu Programs.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif }
+    .step1, .step2, .prompt, .done { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .step1, .step2, .step3, .prompt, .done {
+        animation: s1 8s step-end infinite;
+      }
+      .step2, .prompt { animation-name: s2 }
+      .step3, .done { animation-name: s3 }
+    }
+    @keyframes s1 { 0% { opacity: 1 } 30% { opacity: 0 } }
+    @keyframes s2 { 0% { opacity: 0 } 30% { opacity: 1 } 65% { opacity: 0 } }
+    @keyframes s3 { 0% { opacity: 0 } 65% { opacity: 1 } }
+  </style>
+  <rect width="720" height="276" rx="16" fill="#10233c"/>
+  <text x="28" y="34" fill="#79e0d0" font-size="15" font-weight="bold" letter-spacing="2">START MENU SHORTCUT CREATOR</text>
+  <g fill="white" font-size="21" font-weight="bold">
+    <text class="step1" x="27" y="66">1. Right-click a file → Send to → Start Menu Programs.</text>
+    <text class="step2" x="27" y="66">2. Enter a shortcut name (or keep the default).</text>
+    <text class="step3" x="27" y="66">3. The shortcut is added to Start Menu Programs.</text>
+  </g>
+  <!-- Window frame -->
+  <rect x="24" y="88" width="672" height="163" rx="11" fill="none" stroke="#79e0d0" stroke-width="3"/>
+  <rect x="30" y="94" width="660" height="151" rx="6" fill="#f8fafc"/>
+  <text x="47" y="121" fill="#152a43" font-size="17" font-weight="bold">File Explorer</text>
+  <!-- Source file row -->
+  <rect x="46" y="135" width="276" height="42" rx="4" fill="#e4edf6"/>
+  <rect x="57" y="145" width="20" height="22" rx="2" fill="#3b82f6"/>
+  <text x="86" y="162" fill="#152a43" font-size="17" font-weight="bold">MyPortableApp.exe</text>
+  <!-- Step 1: Send to badge -->
+  <g class="step1">
+    <rect x="342" y="135" width="332" height="42" rx="6" fill="#10233c"/>
+    <text x="360" y="161" fill="#79e0d0" font-size="15" font-weight="bold">Send to ▸ Start Menu Programs (create shortcut)</text>
+  </g>
+  <!-- Step 2: InputBox dialog -->
+  <g class="prompt">
+    <rect x="342" y="114" width="332" height="114" rx="8" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="360" y="138" fill="#152a43" font-size="15" font-weight="bold">Create Shortcut</text>
+    <text x="360" y="160" fill="#475569" font-size="13">Enter shortcut name:</text>
+    <rect x="360" y="170" width="296" height="32" rx="4" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="372" y="191" fill="#152a43" font-size="15">My Portable App</text>
+  </g>
+  <!-- Step 3: Result in Start Menu -->
+  <g class="done">
+    <rect x="46" y="190" width="628" height="42" rx="6" fill="#c6f4eb" stroke="#79e0d0" stroke-width="1.5"/>
+    <text x="64" y="216" fill="#152a43" font-size="15" font-weight="bold">Created: %APPDATA%\Microsoft\Windows\Start Menu\Programs\My Portable App.lnk</text>
+  </g>
+</svg>
