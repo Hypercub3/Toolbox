@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" role="img" aria-labelledby="title desc">
+  <title id="title">Copy Metadata context menu in File Explorer</title>
+  <desc id="desc">Right-click a file in File Explorer, open the Copy Metadata submenu, choose Media Created Date, and the formatted timestamp is copied to the clipboard.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif }
+    .step1, .step2, .menu, .submenu, .toast { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .step1, .step2, .step3, .menu, .submenu, .toast {
+        animation: s1 8s step-end infinite;
+      }
+      .step2, .menu, .submenu { animation-name: s2 }
+      .step3, .toast { animation-name: s3 }
+    }
+    @keyframes s1 { 0% { opacity: 1 } 26% { opacity: 0 } }
+    @keyframes s2 { 0% { opacity: 0 } 26% { opacity: 1 } 64% { opacity: 0 } }
+    @keyframes s3 { 0% { opacity: 0 } 64% { opacity: 1 } }
+  </style>
+  <rect width="720" height="276" rx="16" fill="#10233c"/>
+  <text x="28" y="34" fill="#79e0d0" font-size="15" font-weight="bold" letter-spacing="2">COPY METADATA</text>
+  <g fill="white" font-size="21" font-weight="bold">
+    <text class="step1" x="27" y="66">1. Right-click any file or folder in File Explorer.</text>
+    <text class="step2" x="27" y="66">2. Open Copy Metadata and choose a field.</text>
+    <text class="step3" x="27" y="66">3. The formatted value is copied to your clipboard.</text>
+  </g>
+  <!-- File Explorer window -->
+  <rect x="24" y="88" width="672" height="163" rx="11" fill="none" stroke="#79e0d0" stroke-width="3"/>
+  <rect x="30" y="94" width="660" height="151" rx="6" fill="#f8fafc"/>
+  <text x="47" y="121" fill="#152a43" font-size="17" font-weight="bold">File Explorer — Videos</text>
+  <!-- File row -->
+  <rect x="46" y="135" width="628" height="42" rx="4" fill="#e4edf6"/>
+  <rect x="57" y="145" width="20" height="22" rx="2" fill="#3b82f6"/>
+  <polygon points="64,151 64,161 73,156" fill="white"/>
+  <text x="86" y="162" fill="#152a43" font-size="18" font-weight="bold">Vacation_Clip.mp4</text>
+  <!-- Context menu (Step 2) -->
+  <g class="menu">
+    <rect x="130" y="156" width="188" height="86" rx="6" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="146" y="178" fill="#475569" font-size="13">Open</text>
+    <rect x="136" y="187" width="176" height="26" rx="4" fill="#10233c"/>
+    <text x="146" y="205" fill="#79e0d0" font-size="13" font-weight="bold">Copy Metadata</text>
+    <text x="296" y="205" fill="#79e0d0" font-size="13" font-weight="bold">&#9656;</text>
+    <text x="146" y="232" fill="#475569" font-size="13">Properties</text>
+  </g>
+  <!-- Submenu (Step 2) -->
+  <g class="submenu">
+    <rect x="322" y="114" width="212" height="132" rx="6" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="338" y="135" fill="#475569" font-size="13">Title</text>
+    <rect x="328" y="142" width="200" height="24" rx="4" fill="#10233c"/>
+    <text x="338" y="159" fill="#79e0d0" font-size="13" font-weight="bold">Media Created Date</text>
+    <text x="338" y="182" fill="#475569" font-size="13">Media Dimensions · Duration</text>
+    <text x="338" y="202" fill="#475569" font-size="13">File Size · Created · Modified</text>
+    <text x="338" y="222" fill="#475569" font-size="13">Full Path</text>
+    <text x="338" y="240" fill="#152a43" font-size="13" font-weight="bold">Copy All Info Block</text>
+  </g>
+  <!-- Clipboard result (Step 3) -->
+  <g class="toast">
+    <rect x="46" y="192" width="628" height="40" rx="6" fill="#c6f4eb" stroke="#79e0d0" stroke-width="1.5"/>
+    <text x="64" y="217" fill="#152a43" font-size="16" font-weight="bold">Copied to clipboard: 2026-12-25 02:08:41</text>
+  </g>
+</svg>
