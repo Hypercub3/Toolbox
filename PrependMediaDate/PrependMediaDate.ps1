@@ -102,18 +102,6 @@ try {
     $mediaDate = Get-MediaCreationDate -FilePath $Item.FullName
 
     if ($null -eq $mediaDate) {
-        $fallbackTimestamp = $Item.CreationTime.ToString($DateFormat)
-        if ($NoPrompt) {
-            exit 2
-        }
-        $choice = Show-MessageBox `
-            -Text "No media creation date metadata was found for:`n`n$($Item.Name)`n`nPrepend the file's creation date ($fallbackTimestamp) instead?" `
-            -Caption "Prepend Media Created Date" `
-            -Buttons 4 `
-            -Icon 32
-        if ($choice -ne [System.Windows.Forms.DialogResult]::Yes) {
-            exit 0
-        }
         $mediaDate = $Item.CreationTime
     }
 

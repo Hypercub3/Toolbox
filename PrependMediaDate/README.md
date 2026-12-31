@@ -26,7 +26,7 @@ Alternatively, copy `PrependMediaDate.ps1` to `C:\Scripts\PrependMediaDate.ps1` 
 1. Windows Shell `System.Media.DateEncoded` (videos/audio) and `System.Photo.DateTaken` (photos), converted from UTC to local time.
 2. Windows Shell details fallback (`Media created` and `Date taken`).
 3. Optional `ffprobe` (`creation_time` format or stream tag) when `ffprobe` is on `PATH`, covering containers Windows Shell does not parse (such as `.mkv`, `.webm`, `.mov`, and `.flac`).
-4. If no media creation metadata is found, a prompt asks whether to prepend the file's filesystem creation date instead.
+4. If no media creation metadata is found, automatically uses the file's Windows creation date without prompting.
 
 ## Safeguards and customization
 
