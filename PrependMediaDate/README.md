@@ -8,7 +8,7 @@ Right-click one or more media files in Windows File Explorer and select **Prepen
 
 ## Get started
 
-No administrator privileges are required. The installer places `PrependMediaDate.ps1` in `C:\Scripts\` and registers the menu entry under `HKEY_CURRENT_USER`.
+No administrator privileges are required. The installer registers the menu under `HKEY_CURRENT_USER` and runs `PrependMediaDate.ps1` directly from its project folder. Keep that folder available. Changes to the local script take effect on the next use, including changes synced by Dropbox. If you move the folder, run the installer again.
 
 1. Download [PrependMediaDate.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/PrependMediaDate.ps1) and [Install.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Install.ps1) into the same folder.
 2. Run the installer from PowerShell:
@@ -19,7 +19,9 @@ powershell -ExecutionPolicy Bypass -File .\Install.ps1
 
 3. Right-click any media file (or selection of files) in File Explorer and choose **Prepend Media Created Date**.
 
-Alternatively, copy `PrependMediaDate.ps1` to `C:\Scripts\PrependMediaDate.ps1` and double-click [Install_PrependMediaDate_Menu.reg](./Install_PrependMediaDate_Menu.reg).
+To upgrade an existing installation, run the installer above once from your permanent project folder. It replaces the previous menu command and leaves the old copy in `C:\Scripts` untouched.
+
+For a standalone installation without automatic updates, copy `PrependMediaDate.ps1` to `C:\Scripts\PrependMediaDate.ps1` and double-click [Install_PrependMediaDate_Menu.reg](./Install_PrependMediaDate_Menu.reg).
 
 ## How it reads the date
 
@@ -43,4 +45,4 @@ Run [Uninstall.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/Pre
 powershell -ExecutionPolicy Bypass -File .\Uninstall.ps1
 ```
 
-Or double-click [Uninstall_PrependMediaDate_Menu.reg](./Uninstall_PrependMediaDate_Menu.reg) and delete `C:\Scripts\PrependMediaDate.ps1`.
+Or double-click [Uninstall_PrependMediaDate_Menu.reg](./Uninstall_PrependMediaDate_Menu.reg). Both methods remove only the menu entry. If you have an unused standalone copy at `C:\Scripts\PrependMediaDate.ps1`, you can delete it separately.
