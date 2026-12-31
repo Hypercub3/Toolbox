@@ -2,24 +2,27 @@
 
 Right-click one or more media files in Windows File Explorer and select **Prepend Media Created Date** to prepend each file's media creation timestamp in `yyyy.MM.dd-HH.mm` format (local time).
 
-[Download PrependMediaDate.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/PrependMediaDate.ps1) · [Install.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Install.ps1) · [Uninstall.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Uninstall.ps1) · [Back to Toolbox](../)
+[Install](#get-started) | [Uninstall](#uninstall) | [Back to Toolbox](../)
 
 ![Right-click MyClip.mp4 in File Explorer, choose Prepend Media Created Date, and the file is renamed to 2026.12.25-02.08 MyClip.mp4.](./demo.svg)
 
 ## Get started
 
-No administrator privileges are required. The installer registers the menu under `HKEY_CURRENT_USER` and runs `PrependMediaDate.ps1` directly from its project folder. Keep that folder available. Changes to the local script take effect on the next use, including changes synced by Dropbox. If you move the folder, run the installer again.
+1. Save [Install.cmd](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Install.cmd), [Install.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Install.ps1), and [PrependMediaDate.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/PrependMediaDate.ps1) in the same permanent folder. If you already have the project folder, use it as is.
+2. **Double-click Install.cmd** in File Explorer. No administrator privileges are required.
+3. Right-click one or more files and choose **Prepend Media Created Date**.
 
-1. Download [PrependMediaDate.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/PrependMediaDate.ps1) and [Install.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Install.ps1) into the same folder.
-2. Run the installer from PowerShell:
+The installer registers the menu under `HKEY_CURRENT_USER`. Explorer runs `PrependMediaDate.ps1` directly from this folder, so local edits and Dropbox updates take effect on the next use. If you move the folder, double-click `Install.cmd` again.
+
+To upgrade an older installation, double-click `Install.cmd` once. This replaces the menu command and leaves the old copy in `C:\Scripts` untouched.
+
+### Other installation options
+
+To install from PowerShell, run this command in the project folder.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Install.ps1
 ```
-
-3. Right-click any media file (or selection of files) in File Explorer and choose **Prepend Media Created Date**.
-
-To upgrade an existing installation, run the installer above once from your permanent project folder. It replaces the previous menu command and leaves the old copy in `C:\Scripts` untouched.
 
 For a standalone installation without automatic updates, copy `PrependMediaDate.ps1` to `C:\Scripts\PrependMediaDate.ps1` and double-click [Install_PrependMediaDate_Menu.reg](./Install_PrependMediaDate_Menu.reg).
 
@@ -39,10 +42,12 @@ For a standalone installation without automatic updates, copy `PrependMediaDate.
 
 ## Uninstall
 
-Run [Uninstall.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Uninstall.ps1):
+Save [Uninstall.cmd](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Uninstall.cmd) and [Uninstall.ps1](https://github.com/Hypercub3/Toolbox/raw/refs/heads/main/PrependMediaDate/Uninstall.ps1) together, then **double-click Uninstall.cmd**. This removes the context menu entry and keeps your project files.
+
+You can also run the following command from the folder containing `Uninstall.ps1`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Uninstall.ps1
 ```
 
-Or double-click [Uninstall_PrependMediaDate_Menu.reg](./Uninstall_PrependMediaDate_Menu.reg). Both methods remove only the menu entry. If you have an unused standalone copy at `C:\Scripts\PrependMediaDate.ps1`, you can delete it separately.
+For a standalone installation, you can also double-click [Uninstall_PrependMediaDate_Menu.reg](./Uninstall_PrependMediaDate_Menu.reg). If you no longer need the copy at `C:\Scripts\PrependMediaDate.ps1`, you can delete it separately.
